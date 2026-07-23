@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Portfolio of Zakaria Didah, full-stack developer and 1337 Coding School student focused on secure systems, AI products, and modern web engineering."
+    />
+    <title>Zakaria Didah | Portfolio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <canvas id="field"></canvas>
+      <div class="mist mist-a"></div>
+      <div class="mist mist-b"></div>
+      <div class="grid"></div>
+      <div class="grain"></div>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Zakaria Didah home">
+        <span class="brand-mark">Z</span>
+        <span>
+          <strong>Zakaria Didah</strong>
+          <small>Portfolio</small>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#work">Work</a>
+        <a href="#stack">Stack</a>
+        <a href="#story">Story</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <!-- <a class="header-action" href="assets/zakaria-didah-cv.pdf" download>CV</a> -->
+    </header>
+
+    <main id="top">
+      <section class="hero section-shell">
+        <div class="hero-meta">
+          <span>Full-stack developer</span>
+          <span>Safi, Morocco</span>
+          <span>Secure systems + AI</span>
+        </div>
+
+        <div class="hero-content">
+          <p class="eyebrow">Where clean interfaces meet hard engineering</p>
+          <h1>Building secure, intelligent web products with a rare dark-glow signature.</h1>
+          <p class="hero-copy">
+            I am Zakaria Didah, a 1337 Coding School student and full-stack developer working across React,
+            NestJS, Go, Python, systems programming, and AI-driven product ideas.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#work">View projects</a>
+            <a class="button secondary" href="mailto:zakariadidah@gmail.com">Contact me</a>
+          </div>
+        </div>
+
+        <aside class="signal-panel" aria-label="Portfolio identity">
+          <div class="panel-topline">
+            <span>Identity</span>
+            <span class="pulse"></span>
+          </div>
+          <strong>N0VA-1337</strong>
+          <p>Cyber-lux portfolio system tuned for web engineering, AI workflows, and secure application craft.</p>
+          <dl>
+            <div>
+              <dt>Mode</dt>
+              <dd>Web3 / HTB / Apple polish</dd>
+            </div>
+            <div>
+              <dt>Focus</dt>
+              <dd>Full-stack, DevOps, Cybersecurity</dd>
+            </div>
+            <div>
+              <dt>Signal</dt>
+              <dd>Green blacklight + violet-blue depth</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="intro-strip" aria-label="Professional summary">
+        <p>
+          Full-stack developer specializing in low-level systems, DevOps, secure scalable applications,
+          AI solutions, and cybersecurity. Currently seeking a junior developer or internship role.
+        </p>
+      </section>
+
+      <section class="section-shell split" id="work">
+        <div class="section-heading">
+          <p class="eyebrow">Selected builds</p>
+          <h2>Projects with product thinking and engineering weight.</h2>
+        </div>
+        <div class="project-grid">
+          <article class="project-card featured">
+            <div class="card-index">01</div>
+            <h3>MediFlow</h3>
+            <p>
+              AI-driven clinical documentation platform built in a TypeScript monorepo with shared frontend
+              and backend architecture.
+            </p>
+            <ul>
+              <li>NestJS API, Prisma ORM, MySQL, JWT authentication</li>
+              <li>React 18, Vite, Shadcn/UI, React Query</li>
+              <li>Socket.io communication and speech-to-text documentation workflows</li>
+            </ul>
+            <a href="https://mediflow.zakaria-didah.dev" target="_blank" rel="noreferrer">Open project</a>
+          </article>
+
+          <article class="project-card">
+            <div class="card-index">02</div>
+            <h3>Exatorrent</h3>
+            <p>
+              High-performance torrent streaming platform using Go concurrency and a lightweight Svelte UI.
+            </p>
+            <ul>
+              <li>Real-time media playback before full file download</li>
+              <li>WebSockets, Docker, optimized buffering</li>
+            </ul>
+            <a href="https://exatorrent.zakaria-didah.dev" target="_blank" rel="noreferrer">Open project</a>
+          </article>
+
+          <article class="project-card">
+            <div class="card-index">03</div>
+            <h3>Taalime</h3>
+            <p>
+              Adaptive learning platform concept using AI tutoring tools and student-progress intelligence.
+            </p>
+            <ul>
+              <li>Python, React, PyTorch, Tailwind CSS</li>
+              <li>Data pipelines for personalized content delivery</li>
+            </ul>
+          </article>
+
+          <article class="project-card">
+            <div class="card-index">04</div>
+            <h3>1337 Core Curriculum</h3>
+            <p>
+              Systems projects built under strict memory, architecture, and performance constraints.
+            </p>
+            <ul>
+              <li>C, C++98, UNIX fundamentals, graphics engines</li>
+              <li>IRC server architecture and low-level debugging</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-shell stack-section" id="stack">
+        <div class="section-heading">
+          <p class="eyebrow">Technical stack</p>
+          <h2>A practical range from product UI to infrastructure.</h2>
+        </div>
+        <div class="stack-grid">
+          <div class="stack-column">
+            <h3>Languages</h3>
+            <p>C/C++, Java, Python, Go, Bash, TypeScript, JavaScript</p>
+          </div>
+          <div class="stack-column">
+            <h3>Web engineering</h3>
+            <p>React 18, NestJS, Prisma ORM, npm workspaces, Socket.io, React Query</p>
+          </div>
+          <div class="stack-column">
+            <h3>Systems + DevOps</h3>
+            <p>Linux, systems programming, Docker, containerization, Git, backend architecture</p>
+          </div>
+          <div class="stack-column">
+            <h3>Security</h3>
+            <p>Google Cybersecurity Professional Certificate V2, secure auth, cyber fundamentals</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-shell timeline" id="story">
+        <div class="section-heading">
+          <p class="eyebrow">Education path</p>
+          <h2>Learning through pressure, peers, and production-minded projects.</h2>
+        </div>
+        <div class="timeline-list">
+          <article>
+            <span>2024 - Present</span>
+            <h3>1337 Coding School - UM6P</h3>
+            <p>
+              Software engineering curriculum in a peer-to-peer environment focused on algorithms,
+              systems programming, and autonomous project delivery.
+            </p>
+          </article>
+          <article>
+            <span>2022 - 2024</span>
+            <h3>Cadi Ayyad University</h3>
+            <p>Economics studies in Safi, Morocco, building a wider foundation for product and business thinking.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact section-shell" id="contact">
+        <div>
+          <p class="eyebrow">Available for junior roles and internships</p>
+          <h2>Let’s build something sharp, useful, and resilient.</h2>
+        </div>
+        <div class="contact-actions">
+          <a class="button primary" href="mailto:zakariadidah@gmail.com">zakariadidah@gmail.com</a>
+          <a class="button secondary" href="https://github.com/zakaria-didah" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="button secondary" href="https://www.linkedin.com/in/zakaria-didah/" target="_blank" rel="noreferrer">LinkedIn</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© 2026 Zakaria Didah</span>
+      <span>N0VA-1337 / rare green interface system</span>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,98 @@
+.case-study-page {
+  padding-top: 120px;
+  padding-bottom: 5rem;
+  background-color: var(--bg-color);
+  min-height: 100vh;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent-color);
+  margin-bottom: 3rem;
+  transition: gap 0.2s;
+}
+
+.back-link:hover {
+  gap: 0.8rem;
+}
+
+.case-study-header {
+  margin-bottom: 4rem;
+}
+
+.case-study-title {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.case-study-desc {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  max-width: 800px;
+  margin-bottom: 2rem;
+}
+
+.case-study-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.case-study-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.case-study-mockup {
+  margin-bottom: 5rem;
+}
+
+.cs-section {
+  margin-bottom: 4rem;
+  padding: 0;
+}
+
+.cs-heading {
+  font-size: 1.8rem;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.cs-heading::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 100%;
+  background-color: var(--accent-color);
+  border-radius: 2px;
+}
+
+.cs-section p {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 800px;
+}
+
+.outcome-box {
+  background-color: rgba(46, 160, 67, 0.05);
+  border: 1px solid var(--accent-color);
+  padding: 2rem;
+  border-radius: 8px;
+  max-width: 800px;
+}
+
+.outcome-box p {
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  margin: 0;
+}

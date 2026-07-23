@@ -1,0 +1,80 @@
+.terminal-container {
+  max-width: 700px;
+  width: 100%;
+}
+
+.terminal-interactive {
+  max-height: 400px;
+  overflow-y: auto;
+  cursor: text;
+}
+
+.terminal-line {
+  margin-bottom: 0.3rem;
+}
+
+.command-line {
+  line-height: 1.5;
+}
+
+.prompt-user {
+  color: var(--accent-color);
+  font-size: 0.8rem;
+}
+
+.prompt-arrow {
+  color: var(--accent-color);
+  font-size: 0.85rem;
+}
+
+.command-text {
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.output-text {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-success { color: var(--text-primary); }
+.output-error { color: var(--accent-red); }
+.output-info { color: var(--accent-blue); }
+.output-neofetch { color: var(--accent-blue); }
+.output-hire { 
+  color: var(--accent-color);
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
+
+.terminal-input-form {
+  display: block;
+}
+
+.terminal-input {
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  width: 70%;
+  caret-color: var(--accent-color);
+}
+
+/* Interactive terminal scrollbar */
+.terminal-interactive::-webkit-scrollbar {
+  width: 6px;
+}
+
+.terminal-interactive::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+.terminal-interactive::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}

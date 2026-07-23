@@ -27,7 +27,7 @@ Work Log:
 - Verified page renders 200 OK with all content (69KB HTML)
 
 Stage Summary:
-- Portfolio website complete at /home/z/my-project/src/app/page.tsx
+- Portfolio website complete at /app/src/app/page.tsx
 - AI-generated assets: avatar.png, hero-bg.png in /public/images/
 - Custom CSS theme system in globals.css with glassmorphism, gradients, animations
 - All CV data accurately represented: 4 projects, 6 skill categories, 2 education entries, 1 certification

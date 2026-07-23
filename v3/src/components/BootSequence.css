@@ -1,0 +1,60 @@
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 2rem;
+  overflow-y: auto;
+  cursor: pointer;
+  transition: opacity 0.8s ease, filter 0.8s ease;
+}
+
+.boot-screen.fade-out {
+  opacity: 0;
+  filter: brightness(3);
+}
+
+.boot-content {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #c0c0c0;
+  white-space: pre;
+  max-width: 900px;
+}
+
+.boot-line {
+  animation: bootLineIn 0.05s ease-out;
+}
+
+@keyframes bootLineIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.boot-module {
+  color: #00ff41;
+}
+
+.boot-ascii {
+  color: #58a6ff;
+}
+
+.boot-ok {
+  color: #00ff41;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+}
+
+.boot-skip {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+  animation: blink 1.5s ease infinite;
+}

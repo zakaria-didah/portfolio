@@ -1,0 +1,35 @@
+.contact-section {
+  padding: 8rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.contact-container {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+}
+
+.contact-terminal {
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+.contact-echo-output {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  max-width: 500px;
+}
+
+.contact-cta-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .contact-cta-buttons {
+    flex-direction: column;
+  }
+}
