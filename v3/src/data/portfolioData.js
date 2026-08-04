@@ -26,7 +26,7 @@ export const portfolioData = {
       description: "AI-driven clinical documentation system ensuring seamless code-sharing between frontend and backend architectures.",
       tags: ["NestJS", "React 18", "Prisma ORM", "MySQL", "Socket.io", "TypeScript", "npm workspaces"],
       githubLink: "#",
-      liveLink: "#",
+      liveLink: "https://mediflow.zakaria-didah.dev",
       outcome: "Integrated Speech-to-Text AI model to securely capture doctor-patient interactions.",
       details: {
         problem: "Complex medical documentation workflows taking up too much doctor time.",
@@ -39,8 +39,8 @@ export const portfolioData = {
       title: "Exatorrent",
       description: "High-performance torrent streaming platform for real-time media playback before full file download.",
       tags: ["Go", "Svelte", "WebSockets", "Docker"],
-      githubLink: "#",
-      liveLink: "#",
+      githubLink: "https://github.com/zakaria-didah/exatorrent",
+      liveLink: "https://exatorrent.zakaria-didah.dev",
       outcome: "Optimized network throughput and client-side buffering by almost 30%.",
       details: {
         problem: "Waiting for full file download to stream torrent media is slow.",
@@ -54,7 +54,7 @@ export const portfolioData = {
       description: "Educational platform for personalized, adaptive learning experiences using AI-driven tutoring tools.",
       tags: ["Python", "React", "PyTorch", "Tailwind CSS"],
       githubLink: "#",
-      liveLink: "#",
+      liveLink: "https://taalime.tech",
       outcome: "Architected data pipelines to track student progress and dynamically adjust content delivery.",
       details: {
         problem: "Lack of personalized learning paths for students.",
