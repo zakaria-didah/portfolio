@@ -63,11 +63,11 @@ export function Composer({ value, busy, input, onChange, onSubmit, onStop }: Pro
         </div>
       </div>
       {busy ? (
-        <button type="button" className="composer-action" data-visible onClick={onStop} aria-label="Stop answering">
+        <button key="stop" type="button" className="composer-action" data-visible onClick={onStop} aria-label="Stop answering">
           <Square size={13} fill="currentColor" strokeWidth={0} />
         </button>
       ) : (
-        <button type="submit" className="composer-action" data-visible={!empty || undefined} disabled={empty} aria-label="Send">
+        <button key="send" type="submit" className="composer-action" data-visible={!empty || undefined} disabled={empty} aria-label="Send">
           <ArrowUp size={17} strokeWidth={2.2} />
         </button>
       )}
