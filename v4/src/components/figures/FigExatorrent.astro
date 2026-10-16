@@ -88,13 +88,13 @@ const marks = [0, 16, 32, 48, 64];
           </thead>
           <tbody>
             <tr data-log="stock">
-              <th scope="row">Stock · rarest-first</th>
+              <th scope="row">Stock<span class="pm__long"> · rarest-first</span></th>
               <td data-k="ttff">—</td>
               <td data-k="stalls">—</td>
               <td data-k="frozen">—</td>
             </tr>
             <tr data-log="patched">
-              <th scope="row">Patched · sequential</th>
+              <th scope="row">Patched<span class="pm__long"> · sequential</span></th>
               <td data-k="ttff">—</td>
               <td data-k="stalls">—</td>
               <td data-k="frozen">—</td>
@@ -231,6 +231,13 @@ const marks = [0, 16, 32, 48, 64];
 
   .pm__scale span:last-child {
     transform: translateX(-100%);
+  }
+
+  /* phones: only the ends of the scale, so the playhead tag never collides */
+  @media (max-width: 599px) {
+    .pm__scale span:not(:first-child, :last-child) {
+      display: none;
+    }
   }
 
   .pm__bar {
@@ -523,6 +530,12 @@ const marks = [0, 16, 32, 48, 64];
   .pm__log td.is-best {
     color: var(--signal-ink);
     font-weight: 700;
+  }
+
+  @media (max-width: 559px) {
+    .pm__long {
+      display: none;
+    }
   }
 
   .pm__log tr.is-running th::after {
