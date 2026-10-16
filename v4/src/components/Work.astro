@@ -1,0 +1,49 @@
+---
+import ProjectDetail from './ProjectDetail.astro';
+import SheetHeader from './SheetHeader.astro';
+import FigRegWatch from './figures/FigRegWatch.astro';
+import { projects, sheet } from '../data/site';
+
+const s = sheet('work');
+---
+
+<section
+  id="work"
+  class="sheet work"
+  aria-labelledby="work-title"
+  data-sheet-no={s.no}
+  data-sheet-title={s.title}
+  data-sheet-layer={s.layer}
+>
+  <div class="wrap">
+    <SheetHeader id="work" />
+    <header class="work__head">
+      <h2 id="work-title" class="sheet-title" data-reveal>Details.</h2>
+      <p class="lede" data-reveal style="--d:1">
+        Three systems at full scale: what each one does, how it is wired, and the parts I engineered.
+      </p>
+    </header>
+
+    <ProjectDetail
+      project={projects.A}
+      figure={{ title: 'Many documents in, a few cited alerts out', note: 'Simplified · live', animated: true }}
+    >
+      <FigRegWatch />
+    </ProjectDetail>
+  </div>
+</section>
+
+<style>
+  .work__head {
+    display: grid;
+    gap: 20px 48px;
+    margin-bottom: clamp(36px, 5vw, 64px);
+  }
+
+  @media (min-width: 960px) {
+    .work__head {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: end;
+    }
+  }
+</style>
