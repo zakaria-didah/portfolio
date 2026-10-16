@@ -30,10 +30,13 @@ export function Stage({ turns, busy }: { turns: Turn[]; busy: boolean }) {
                   {words.map((word, w) => (
                     <Fragment key={w}>
                       {w > 0 && ' '}
-                      <span className={word.em ? 'word em' : 'word'}>{word.text}</span>
+                      <span className="word">
+                        {word.em ? <span className="em">{word.text}</span> : word.text}
+                        {word.tail}
+                      </span>
                     </Fragment>
                   ))}
-                  {!turn.done && p === turn.paragraphs.length - 1 && <span className="caret" aria-hidden="true" />}
+                  {!turn.done && words.length > 0 && p === turn.paragraphs.length - 1 && <span className="caret" aria-hidden="true" />}
                 </p>
               ))}
             </div>

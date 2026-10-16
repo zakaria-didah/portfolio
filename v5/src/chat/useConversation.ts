@@ -9,6 +9,8 @@ export type Phase = 'idle' | 'thinking' | 'speaking';
 export interface Word {
   text: string;
   em: boolean;
+  /** Punctuation after a highlight, kept out of the gradient: *1337*, */
+  tail?: string;
 }
 
 export interface Turn {
@@ -103,27 +105,31 @@ export function useConversation(onWord: (word: string) => void) {
         }
         pending = pending.slice(m[0].length);
         let text = m[2];
+        let tail = '';
         let em = emphasis;
         if (text.startsWith('*')) {
           text = text.slice(1);
           em = emphasis = true;
         }
-        if (text.includes('*')) {
-          text = text.replace(/\*/g, '');
+        const close = text.indexOf('*');
+        if (close >= 0) {
+          tail = text.slice(close + 1).replace(/\*/g, '');
+          text = text.slice(0, close);
           em = true;
           emphasis = false;
         }
-        if (!text) continue;
-        const word = { text, em };
+        if (!text && !tail) continue;
+        const word: Word = tail ? { text, em, tail } : { text, em };
         const paragraph = /\n\s*\n/.test(m[1]);
         setTurns((prev) => prev.map((t) => (t.id === r.id ? append(t, word, paragraph) : t)));
         setPhase('speaking');
-        wordHook.current(text);
+        wordHook.current(text + tail);
 
         const backlog = pending.length / 6;
         let pause = Math.max(16, 54 - backlog * 2.5);
-        if (/[.!?]["')]?$/.test(text)) pause += 240;
-        else if (/[,;:]$/.test(text) || text === '—') pause += 110;
+        const spoken = text + tail;
+        if (/[.!?]["')]?$/.test(spoken)) pause += 240;
+        else if (/[,;:]$/.test(spoken) || spoken === '—') pause += 110;
         try {
           await sleep(pause, signal);
         } catch {
