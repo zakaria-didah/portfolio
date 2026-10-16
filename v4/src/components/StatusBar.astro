@@ -1,0 +1,175 @@
+---
+/**
+ * CAD-style status bar (desktop only). Purely a pointer convenience: every control
+ * here also lives in the top bar, so it is hidden from assistive tech and the tab order.
+ */
+---
+
+<div class="status" aria-hidden="true">
+  <span class="status__cell status__ready"><i></i>Ready</span>
+  <span class="status__cell status__xy">
+    X <b data-sb-x>0000.0</b>
+    Y <b data-sb-y>0000.0</b>
+  </span>
+  <span class="status__cell">Sheet <b data-sb-sheet>01/06</b></span>
+  <span class="status__cell">Layer <b data-sb-layer>General arrangement</b></span>
+  <span class="status__fill"></span>
+  <span class="status__cell">Scroll <b data-sb-scroll>0%</b></span>
+  <span class="status__cell">Safi <b data-sb-time>--:--</b> <span data-sb-zone></span></span>
+  <button class="status__cell status__btn" type="button" tabindex="-1" data-palette-open>
+    <b data-sb-mod>Ctrl</b>+K Commands
+  </button>
+  <button class="status__cell status__btn" type="button" tabindex="-1" data-sb-theme>
+    Theme <b data-sb-theme-name>Paper</b>
+  </button>
+</div>
+
+<style>
+  .status {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    display: none;
+    align-items: stretch;
+    height: var(--status-h);
+    border-top: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    user-select: none;
+  }
+
+  @media (min-width: 1024px) {
+    .status {
+      display: flex;
+    }
+  }
+
+  .status__cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .status__cell b {
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status__ready i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .status__xy b {
+    min-width: 6ch;
+  }
+
+  .status__fill {
+    flex: 1;
+    border-right: 1px solid var(--line);
+  }
+
+  .status__btn {
+    border-right: 0;
+    border-left: 1px solid var(--line);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .status__btn + .status__btn {
+    border-left: 1px solid var(--line);
+  }
+
+  .status__btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .status__btn:hover b {
+    color: var(--paper);
+  }
+</style>
+
+<script>
+  import { profile } from '../data/site';
+  import { onSheetChange } from '../scripts/sheets';
+  import { onThemeChange, originOf, toggleTheme } from '../scripts/theme';
+
+  const bar = document.querySelector<HTMLElement>('.status');
+  if (bar && window.matchMedia('(min-width: 1024px)').matches) {
+    const $ = (sel: string) => bar.querySelector<HTMLElement>(sel)!;
+    const x = $('[data-sb-x]');
+    const y = $('[data-sb-y]');
+    const scroll = $('[data-sb-scroll]');
+    const pad = (n: number) => n.toFixed(1).padStart(6, '0');
+
+    let px = 0;
+    let py = 0;
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      x.textContent = pad(px);
+      y.textContent = pad(py);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scroll.textContent = `${max > 0 ? Math.round((scrollY / max) * 100) : 0}%`;
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        px = e.pageX;
+        py = e.pageY;
+        queue();
+      },
+      { passive: true },
+    );
+    window.addEventListener('scroll', queue, { passive: true });
+
+    onSheetChange((s) => {
+      $('[data-sb-sheet]').textContent = `${s.no}/${s.of}`;
+      $('[data-sb-layer]').textContent = s.layer;
+    });
+
+    onThemeChange((t) => {
+      $('[data-sb-theme-name]').textContent = t === 'dark' ? 'Blueprint' : 'Paper';
+    });
+    const themeBtn = $('[data-sb-theme]');
+    themeBtn.addEventListener('click', (e) => toggleTheme(originOf(e, themeBtn)));
+
+    if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('[data-sb-mod]').textContent = '⌘';
+
+    const time = new Intl.DateTimeFormat('en-GB', { timeZone: profile.timeZone, hour: '2-digit', minute: '2-digit' });
+    const zone = new Intl.DateTimeFormat('en-GB', { timeZone: profile.timeZone, timeZoneName: 'shortOffset' });
+    const tick = () => {
+      const now = new Date();
+      $('[data-sb-time]').textContent = time.format(now);
+      $('[data-sb-zone]').textContent = zone.formatToParts(now).find((p) => p.type === 'timeZoneName')?.value ?? '';
+    };
+    tick();
+    setInterval(tick, 15_000);
+    paint();
+  }
+</script>
