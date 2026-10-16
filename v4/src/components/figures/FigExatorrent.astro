@@ -767,18 +767,18 @@ const marks = [0, 16, 32, 48, 64];
       out.crange.textContent = `< Content-Range: bytes ${start}-${TOTAL_BYTES - 1}/${TOTAL_BYTES}`;
     }
 
-    function logRun() {
-      const row = root.querySelector<HTMLElement>(`[data-log="${mode}"]`);
+    function logRun(run: PieceSim, m: Mode, s: number) {
+      const row = root.querySelector<HTMLElement>(`[data-log="${m}"]`);
       if (!row) return;
       const set = (k: string, v: string, n: number) => {
         const td = row.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
         td.textContent = v;
         td.dataset.n = String(n);
       };
-      set('ttff', sim.firstFrame === null ? '—' : fmt(sim.firstFrame), sim.firstFrame ?? Infinity);
-      set('stalls', String(sim.stalls), sim.stalls);
-      set('frozen', fmt(sim.rebuffer), sim.rebuffer);
-      ran[mode] = seed;
+      set('ttff', run.firstFrame === null ? '—' : fmt(run.firstFrame), run.firstFrame ?? Infinity);
+      set('stalls', String(run.stalls), run.stalls);
+      set('frozen', fmt(run.rebuffer), run.rebuffer);
+      ran[m] = s;
 
       // mark the better value in each column once both runs share a seed
       for (const k of ['ttff', 'stalls', 'frozen']) {
@@ -811,7 +811,7 @@ const marks = [0, 16, 32, 48, 64];
       for (let left = dt; left > 0; left -= 20) sim.step(Math.min(20, left));
       draw();
       if (sim.done) {
-        logRun();
+        logRun(sim, mode, seed);
         for (const tr of root.querySelectorAll('[data-log]')) tr.classList.remove('is-running');
         raf = 0;
         // alternate pickers on the same seed, then move to a fresh swarm
@@ -886,8 +886,22 @@ const marks = [0, 16, 32, 48, 64];
 
     /* ---------- lifecycle ---------- */
 
+    /* the model is deterministic and cheap: benchmark both pickers before anything moves */
+    const bench = (m: Mode, s: number) => {
+      const run = new PieceSim(m, s);
+      while (!run.done) run.step(20);
+      return run;
+    };
+    logRun(bench('stock', 1), 'stock', 1);
+    logRun(bench('patched', 1), 'patched', 1);
+
     start('patched', 1);
-    if (reduce.matches) setPaused(figure, true);
+    if (reduce.matches) {
+      // a still frame from mid-playback instead of an empty buffer
+      for (let t = 0; t < 7000; t += 20) sim.step(20);
+      draw();
+      setPaused(figure, true);
+    }
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
