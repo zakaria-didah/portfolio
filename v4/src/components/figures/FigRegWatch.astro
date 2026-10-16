@@ -1,0 +1,549 @@
+---
+/**
+ * FIG. A-1: documents flow in, most die at the delta gate, the rest are
+ * classified, scored, sometimes reviewed by an expert, and land as cited alerts.
+ * Two hand-placed layouts (wide, tall) share one renderer; motion is SMIL.
+ */
+type Pt = [number, number];
+type Route = 'main' | 'drop' | 'llm' | 'review';
+type Src = 'p' | 'g';
+
+interface Node {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
+  sub?: string;
+  part: string;
+  kind?: 'source' | 'store' | 'sink';
+  glyph?: string;
+}
+
+interface Stage {
+  n: number;
+  label: string;
+  part: string;
+  x1: number;
+  x2?: number;
+  y: number;
+}
+
+interface Layout {
+  id: 'wide' | 'tall';
+  vb: [number, number];
+  nodes: Node[];
+  lanes: string[];
+  review: string[];
+  link: string;
+  stages: Stage[];
+  start: Record<Src, Pt[]>;
+  tails: Record<Route, Pt[]>;
+  delta: Pt;
+  cards: { x: number; y: number; w: number }[];
+}
+
+const SOURCE_NODES = (a: Pt, b: Pt, w: number, h: number): Node[] => [
+  { id: 'portals', x: a[0], y: a[1], w, h, label: 'Gov. portals', sub: 'heterogeneous', part: 'ingest', kind: 'source' },
+  { id: 'gazettes', x: b[0], y: b[1], w, h, label: 'Legal gazettes', sub: 'official texts', part: 'ingest', kind: 'source' },
+];
+
+const wide: Layout = {
+  id: 'wide',
+  vb: [1160, 330],
+  nodes: [
+    ...SOURCE_NODES([16, 62], [16, 184], 150, 46),
+    { id: 'ingest', x: 224, y: 116, w: 168, h: 68, label: 'Scrape + normalise', sub: 'one schema', part: 'ingest' },
+    { id: 'delta', x: 440, y: 116, w: 124, h: 68, label: 'Delta', sub: 'what changed?', part: 'detect', glyph: 'Δ' },
+    { id: 'llm', x: 612, y: 116, w: 156, h: 68, label: 'LLM agents', sub: 'classify · extract', part: 'detect' },
+    { id: 'taxo', x: 612, y: 258, w: 156, h: 52, label: 'Product taxonomy', part: 'detect', kind: 'store' },
+    { id: 'score', x: 816, y: 116, w: 150, h: 68, label: 'Score + dedup', sub: 'uncertainty', part: 'review' },
+    { id: 'review', x: 816, y: 258, w: 150, h: 52, label: 'Expert review', sub: 'human in the loop', part: 'review' },
+    { id: 'alerts', x: 1016, y: 92, w: 128, h: 116, label: 'Alerts', part: 'trace', kind: 'sink' },
+  ],
+  lanes: ['M166 85H196V150', 'M166 207H196V150', 'M196 150H1016'],
+  review: ['M891 184V258', 'M966 284H992V150H1016'],
+  link: 'M690 188V254',
+  stages: [
+    { n: 1, label: 'Ingest', part: 'ingest', x1: 224, x2: 392, y: 98 },
+    { n: 2, label: 'Detect', part: 'detect', x1: 440, x2: 768, y: 98 },
+    { n: 3, label: 'Review', part: 'review', x1: 816, x2: 966, y: 98 },
+    { n: 4, label: 'Trace', part: 'trace', x1: 1016, x2: 1144, y: 74 },
+  ],
+  start: {
+    p: [
+      [166, 85],
+      [196, 85],
+      [196, 150],
+    ],
+    g: [
+      [166, 207],
+      [196, 207],
+      [196, 150],
+    ],
+  },
+  tails: {
+    main: [[1080, 150]],
+    drop: [[502, 150]],
+    llm: [[690, 150]],
+    review: [
+      [891, 150],
+      [891, 284],
+      [992, 284],
+      [992, 150],
+      [1080, 150],
+    ],
+  },
+  delta: [502, 150],
+  cards: [122, 148, 174].map((y) => ({ x: 1026, y, w: 108 })),
+};
+
+const tall: Layout = {
+  id: 'tall',
+  vb: [360, 716],
+  nodes: [
+    ...SOURCE_NODES([14, 14], [194, 14], 152, 46),
+    { id: 'ingest', x: 40, y: 112, w: 160, h: 56, label: 'Scrape + normalise', sub: 'one schema', part: 'ingest' },
+    { id: 'delta', x: 50, y: 210, w: 140, h: 56, label: 'Delta', sub: 'what changed?', part: 'detect', glyph: 'Δ' },
+    { id: 'llm', x: 40, y: 308, w: 160, h: 56, label: 'LLM agents', sub: 'classify · extract', part: 'detect' },
+    { id: 'taxo', x: 226, y: 308, w: 120, h: 56, label: 'Taxonomy', sub: 'products', part: 'detect', kind: 'store' },
+    { id: 'score', x: 40, y: 406, w: 160, h: 56, label: 'Score + dedup', sub: 'uncertainty', part: 'review' },
+    { id: 'review', x: 226, y: 470, w: 120, h: 56, label: 'Expert', sub: 'human in loop', part: 'review' },
+    { id: 'alerts', x: 40, y: 584, w: 306, h: 118, label: 'Alerts', part: 'trace', kind: 'sink' },
+  ],
+  lanes: ['M90 60V84H120', 'M270 60V84H120', 'M120 84V584'],
+  review: ['M200 434H286V470', 'M286 526V556H120'],
+  link: 'M204 336H222',
+  stages: [
+    { n: 1, label: 'Ingest', part: 'ingest', x1: 40, y: 106 },
+    { n: 2, label: 'Detect', part: 'detect', x1: 50, y: 204 },
+    { n: 3, label: 'Review', part: 'review', x1: 40, y: 400 },
+    { n: 4, label: 'Trace', part: 'trace', x1: 40, y: 578 },
+  ],
+  start: {
+    p: [
+      [90, 60],
+      [90, 84],
+      [120, 84],
+    ],
+    g: [
+      [270, 60],
+      [270, 84],
+      [120, 84],
+    ],
+  },
+  tails: {
+    main: [[120, 640]],
+    drop: [[120, 238]],
+    llm: [[120, 336]],
+    review: [
+      [120, 434],
+      [286, 434],
+      [286, 498],
+      [286, 556],
+      [120, 556],
+      [120, 640],
+    ],
+  },
+  delta: [120, 238],
+  cards: [612, 638, 664].map((y) => ({ x: 52, y, w: 282 })),
+};
+
+/* ---------- particles ---------- */
+
+const SPEED = 118; // units per second
+const plan: [Route, Src][] = [
+  ['main', 'p'],
+  ['drop', 'g'],
+  ['main', 'g'],
+  ['drop', 'p'],
+  ['llm', 'p'],
+  ['main', 'p'],
+  ['review', 'g'],
+  ['drop', 'g'],
+  ['main', 'g'],
+  ['drop', 'p'],
+  ['main', 'p'],
+  ['llm', 'g'],
+  ['drop', 'p'],
+  ['review', 'p'],
+  ['main', 'g'],
+  ['drop', 'g'],
+];
+
+const dist = (a: Pt, b: Pt) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const length = (pts: Pt[]) => pts.slice(1).reduce((n, p, i) => n + dist(pts[i], p), 0);
+const lengthTo = (pts: Pt[], target: Pt) => {
+  let n = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]];
+    const onSeg =
+      Math.abs(dist(a, target) + dist(target, b) - dist(a, b)) < 0.5;
+    if (onSeg) return n + dist(a, target);
+    n += dist(a, b);
+  }
+  return n;
+};
+const d = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
+const r3 = (n: number) => +n.toFixed(3);
+
+function particles(l: Layout) {
+  return plan.map(([route, src], k) => {
+    const pts = [...l.start[src], ...l.tails[route]];
+    const len = length(pts);
+    const dur = len / SPEED;
+    const flip = route === 'drop' ? 1 : lengthTo(pts, l.delta) / len;
+    return { k, route, path: d(pts), dur: r3(dur), begin: r3(-k * 0.62), flip: r3(Math.min(flip, 0.999)) };
+  });
+}
+
+const layouts = [wide, tall].map((l) => ({ ...l, dots: particles(l) }));
+---
+
+<div class="rw" data-rw>
+  {
+    layouts.map((l) => (
+      <svg
+        class:list={['rw__svg', `rw__svg--${l.id}`]}
+        viewBox={`0 0 ${l.vb[0]} ${l.vb[1]}`}
+        role="img"
+        aria-label="RegWatch pipeline: government portals and legal gazettes are scraped and normalised; a delta engine keeps only what changed; LLM agents classify amendments against a product taxonomy; alerts are scored and deduplicated, uncertain ones go to expert review, and every alert ships with citations."
+      >
+        <defs>
+          <marker id={`rw-arrow-${l.id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 1.5L10 5L0 8.5z" class="rw__head" />
+          </marker>
+        </defs>
+
+        {/* lanes under everything */}
+        {l.lanes.map((p) => (
+          <path d={p} class="rw__lane" />
+        ))}
+        <g data-part="review" class="rw__branch">
+          {l.review.map((p) => (
+            <path d={p} class="rw__lane rw__lane--review" marker-end={`url(#rw-arrow-${l.id})`} />
+          ))}
+        </g>
+        <path d={l.link} class="rw__link" data-part="detect" marker-start={`url(#rw-arrow-${l.id})`} marker-end={`url(#rw-arrow-${l.id})`} />
+
+        {/* documents in flight */}
+        <g class="rw__docs" aria-hidden="true">
+          {l.dots.map((p) => (
+            <g class="rw__doc">
+              <rect x="-5" y="-6" width="10" height="12" class="rw__doc-raw" />
+              <rect x="-5" y="-6" width="10" height="12" class="rw__doc-hot" opacity="0">
+                <animate
+                  attributeName="opacity"
+                  values="0;1"
+                  keyTimes={`0;${p.flip}`}
+                  calcMode="discrete"
+                  dur={`${p.dur}s`}
+                  begin={`${p.begin}s`}
+                  repeatCount="indefinite"
+                />
+              </rect>
+              <animateMotion path={p.path} dur={`${p.dur}s`} begin={`${p.begin}s`} repeatCount="indefinite" />
+              <animate
+                attributeName="opacity"
+                values="0;1;1;0"
+                keyTimes="0;0.04;0.95;1"
+                dur={`${p.dur}s`}
+                begin={`${p.begin}s`}
+                repeatCount="indefinite"
+              />
+            </g>
+          ))}
+        </g>
+
+        {/* nodes on top, so documents vanish while they are processed */}
+        {l.nodes.map((n) => (
+          <g class:list={['rw__node', n.kind && `rw__node--${n.kind}`]} data-part={n.part}>
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} class="rw__box" />
+            {n.kind === 'store' && <path d={`M${n.x} ${n.y + 9}H${n.x + n.w}`} class="rw__rule" />}
+            {n.kind === 'source' && (
+              <path
+                d={`M${n.x + n.w - 14} ${n.y}V${n.y + 10}H${n.x + n.w}`}
+                class="rw__rule"
+              />
+            )}
+            {n.kind === 'sink' ? (
+              <>
+                <rect x={n.x + 4} y={n.y + 4} width={n.w - 8} height={n.h - 8} class="rw__inner" />
+                <text x={n.x + 12} y={n.y + 21} class="rw__mono">
+                  ALERTS · CITED
+                </text>
+                {l.cards.map((c, i) => (
+                  <g class="rw__card">
+                    <rect x={c.x} y={c.y} width={c.w} height="20" />
+                    <text x={c.x + 7} y={c.y + 14.5} class="rw__section">
+                      §
+                    </text>
+                    <path d={`M${c.x + 22} ${c.y + 7.5}H${c.x + c.w * (i === 1 ? 0.62 : 0.78)}M${c.x + 22} ${c.y + 13.5}H${c.x + c.w * 0.5}`} class="rw__skel" />
+                    <circle cx={c.x + c.w - 9} cy={c.y + 10} r="3" class="rw__cite" />
+                  </g>
+                ))}
+              </>
+            ) : (
+              <>
+                <text x={n.x + 12} y={n.sub ? n.y + n.h / 2 - 2 : n.y + n.h / 2 + 5} class="rw__label">
+                  {n.label}
+                </text>
+                {n.sub && (
+                  <text x={n.x + 12} y={n.y + n.h / 2 + 14} class="rw__mono">
+                    {n.sub}
+                  </text>
+                )}
+                {n.glyph && (
+                  <text x={n.x + n.w - 12} y={n.y + 22} class="rw__glyph" text-anchor="end">
+                    {n.glyph}
+                  </text>
+                )}
+              </>
+            )}
+          </g>
+        ))}
+
+        {/* stage brackets and balloons */}
+        {l.stages.map((s) => (
+          <g class="rw__stage" data-part={s.part}>
+            {s.x2 !== undefined && <path d={`M${s.x1} ${s.y + 6}V${s.y}H${s.x2}V${s.y + 6}`} class="rw__bracket" />}
+            <circle cx={s.x1 + 9} cy={s.y - 13} r="8.5" class="rw__balloon" />
+            <text x={s.x1 + 9} y={s.y - 9.5} class="rw__balloon-n" text-anchor="middle">
+              {s.n}
+            </text>
+            <text x={s.x1 + 24} y={s.y - 9.5} class="rw__stage-label">
+              {s.label.toUpperCase()}
+            </text>
+          </g>
+        ))}
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .rw__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .rw__svg--tall {
+    max-width: 440px;
+    margin-inline: auto;
+  }
+
+  .rw__svg--wide {
+    display: none;
+  }
+
+  @media (min-width: 760px) {
+    .rw__svg--wide {
+      display: block;
+    }
+    .rw__svg--tall {
+      display: none;
+    }
+  }
+
+  /* ---------- connectors ---------- */
+
+  .rw__lane {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 1.2;
+  }
+
+  .rw__lane--review {
+    stroke-dasharray: 5 4;
+  }
+
+  .rw__head {
+    fill: var(--ink-3);
+  }
+
+  .rw__link {
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+  }
+
+  /* ---------- documents ---------- */
+
+  .rw__doc-raw {
+    fill: var(--surface-2);
+    stroke: var(--ink-2);
+    stroke-width: 1;
+  }
+
+  .rw__doc-hot {
+    fill: var(--signal);
+    stroke: var(--signal);
+    stroke-width: 1;
+  }
+
+  /* ---------- nodes ---------- */
+
+  .rw__box {
+    fill: var(--surface-2);
+    stroke: var(--ink);
+    stroke-width: 1.2;
+    transition:
+      stroke 0.25s,
+      fill 0.25s;
+  }
+
+  .rw__node--source .rw__box {
+    stroke-dasharray: 4 3;
+  }
+
+  .rw__node--sink .rw__box {
+    stroke-width: 1.6;
+  }
+
+  .rw__inner {
+    fill: none;
+    stroke: var(--line-strong);
+  }
+
+  .rw__rule {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+  }
+
+  .rw__label {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 620;
+    font-stretch: 106%;
+  }
+
+  .rw__mono {
+    fill: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .rw__glyph {
+    fill: var(--signal-ink);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .rw__card rect {
+    fill: var(--surface);
+    stroke: var(--line-strong);
+  }
+
+  .rw__section {
+    fill: var(--signal-ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rw__skel {
+    fill: none;
+    stroke: var(--ink-3);
+    stroke-width: 2.4;
+  }
+
+  .rw__cite {
+    fill: var(--signal);
+  }
+
+  /* ---------- stages ---------- */
+
+  .rw__bracket {
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 1;
+  }
+
+  .rw__balloon {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 1;
+    transition:
+      fill 0.25s,
+      stroke 0.25s;
+  }
+
+  .rw__balloon-n {
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .rw__stage-label {
+    fill: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  /* ---------- lit by a note ---------- */
+
+  .rw__node.is-lit .rw__box {
+    stroke: var(--signal);
+    fill: color-mix(in srgb, var(--signal) 9%, var(--surface-2));
+  }
+
+  .rw__stage.is-lit .rw__balloon {
+    fill: var(--signal-strong);
+    stroke: var(--signal-strong);
+  }
+
+  .rw__stage.is-lit .rw__balloon-n {
+    fill: var(--on-signal);
+  }
+
+  .rw__stage.is-lit .rw__stage-label {
+    fill: var(--signal-ink);
+  }
+
+  .rw__stage.is-lit .rw__bracket,
+  .rw__branch.is-lit .rw__lane,
+  .rw__link.is-lit {
+    stroke: var(--signal);
+  }
+
+  :global(.is-lighting) .rw__docs {
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+</style>
+
+<script>
+  /* SMIL keeps running off-screen; pause it there, and keep it still for reduced motion. */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rw]')) {
+    const svgs = Array.from(root.querySelectorAll<SVGSVGElement>('svg'));
+    const figure = root.closest<HTMLElement>('figure');
+    let visible = false;
+
+    const sync = () => {
+      const run = visible && !reduce.matches && !figure?.hasAttribute('data-paused');
+      for (const svg of svgs) (run ? svg.unpauseAnimations() : svg.pauseAnimations());
+    };
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(root);
+
+    figure?.addEventListener('figure:pause', sync);
+    reduce.addEventListener('change', sync);
+    sync();
+  }
+</script>

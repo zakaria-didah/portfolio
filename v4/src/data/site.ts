@@ -245,14 +245,14 @@ export const projects: Record<'A' | 'B' | 'C' | 'D', Project> = {
         text: 'A delta-extraction engine isolates what changed; LLM agents flag statutory amendments and cross-reference them against target product taxonomies.',
       },
       {
-        key: 'trace',
-        title: 'Trace',
-        text: 'Every alert is structured and points back to the exact source text: 100% direct citation traceability.',
-      },
-      {
         key: 'review',
         title: 'Review',
         text: 'Human-in-the-loop review with uncertainty scoring and deduplication heuristics, so experts validate edge cases instead of drowning in alerts.',
+      },
+      {
+        key: 'trace',
+        title: 'Trace',
+        text: 'Every alert is structured and points back to the exact source text: 100% direct citation traceability.',
       },
     ],
   },
