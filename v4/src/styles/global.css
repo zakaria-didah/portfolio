@@ -246,7 +246,7 @@ html {
 
 .sheet {
   position: relative;
-  padding-block: clamp(72px, 9vw, 128px);
+  padding-block: clamp(64px, 7.5vw, 104px);
   border-top: 1px solid var(--line);
 }
 

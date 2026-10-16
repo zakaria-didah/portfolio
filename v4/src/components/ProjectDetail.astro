@@ -25,8 +25,9 @@ const host = (url: string) => new URL(url).host;
       </div>
     </div>
 
-    <div class="detail__meta" data-reveal style="--d:1">
-      <p class="detail__summary">{p.summary}</p>
+    <p class="detail__summary" data-reveal style="--d:1">{p.summary}</p>
+
+    <div class="detail__meta" data-reveal style="--d:2">
       <ul class="chips" role="list" aria-label="Stack">
         {p.stack.map((t) => <li class="chip">{t}</li>)}
       </ul>
@@ -104,21 +105,34 @@ const host = (url: string) => new URL(url).host;
 
 <style>
   .detail {
-    padding-block: clamp(56px, 7vw, 96px);
+    padding-block: clamp(44px, 5.5vw, 76px);
     border-top: 1px solid var(--line-strong);
     scroll-margin-top: var(--bar-h);
   }
 
   .detail__head {
     display: grid;
-    gap: 28px 48px;
+    gap: 22px 48px;
     margin-bottom: clamp(28px, 4vw, 44px);
   }
 
   @media (min-width: 960px) {
     .detail__head {
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      align-items: end;
+      grid-template-areas:
+        'id summary'
+        'meta summary';
+      align-items: start;
+    }
+    .detail__id {
+      grid-area: id;
+    }
+    .detail__summary {
+      grid-area: summary;
+    }
+    .detail__meta {
+      grid-area: meta;
+      padding-left: calc(clamp(52px, 6vw, 72px) + clamp(16px, 2.4vw, 28px));
     }
   }
 
@@ -171,6 +185,7 @@ const host = (url: string) => new URL(url).host;
     font-size: var(--step-1);
     line-height: 1.5;
     color: var(--ink-2);
+    text-wrap: pretty;
   }
 
   .detail__links {
