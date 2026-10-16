@@ -1,0 +1,520 @@
+---
+import Icon from './Icon.astro';
+import { links, profile, sheets } from '../data/site';
+---
+
+<header class="topbar">
+  <div class="topbar__inner wrap">
+    <a class="brand" href="#cover" aria-label={`${profile.name}, back to the cover`}>
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="6" class="brand__tile"></rect>
+        <g fill="none" stroke-width="2.6" class="brand__ink">
+          <path d="M4.5 7.5H13L4.5 20.5H13"></path>
+          <path d="M17 7.5h3.5a6.5 6.5 0 0 1 0 13H17z"></path>
+        </g>
+        <path d="M4.5 25.5h23M4.5 23.5v4M27.5 23.5v4" fill="none" stroke-width="1.8" class="brand__dim"></path>
+      </svg>
+      <span class="brand__name">{profile.name}</span>
+      <span class="brand__rev label">Rev {profile.revision}</span>
+    </a>
+
+    <nav class="nav" aria-label="Sheets">
+      <ol role="list">
+        {
+          sheets.map((s) => (
+            <li>
+              <a href={`#${s.id}`} data-nav={s.id}>
+                <span class="nav__no">{s.no}</span>
+                {s.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <div class="actions">
+      <button
+        class="cmd"
+        type="button"
+        data-palette-open
+        aria-label="Open command palette"
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        <Icon name="search" size={14} />
+        <span class="cmd__keys" aria-hidden="true"><kbd data-mod>Ctrl</kbd><kbd>K</kbd></span>
+      </button>
+
+      <button class="theme" type="button" data-theme-toggle="switch" aria-pressed="false">
+        <span class="visually-hidden">Blueprint theme</span>
+        <span class="theme__track" aria-hidden="true">
+          <span class="theme__opt" data-opt="light">Paper</span>
+          <span class="theme__opt" data-opt="dark">Blueprint</span>
+        </span>
+        <Icon name="theme" class="theme__icon" />
+      </button>
+
+      <a class="btn btn--small resume" href={links.resume} download data-nudge="down">
+        Résumé <Icon name="download" size={14} />
+      </a>
+
+      <button class="menu-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" data-menu-open>
+        <Icon name="menu" />
+        <span>Menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" id="menu" aria-label="Sheet index">
+  <div class="menu__head wrap">
+    <span class="label">Sheet index · Rev {profile.revision}</span>
+    <button class="menu__close" type="button" data-menu-close aria-label="Close menu">
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav class="wrap" aria-label="Sheets">
+    <ol role="list" class="menu__list">
+      {
+        sheets.map((s) => (
+          <li>
+            <a href={`#${s.id}`} data-nav={s.id}>
+              <span class="menu__no">{s.no}</span>
+              <span class="menu__title">{s.title}</span>
+              <span class="menu__layer label">{s.layer}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="menu__foot wrap">
+    <button class="btn" type="button" data-theme-toggle="action">
+      <Icon name="theme" size={14} />
+      <span data-theme-label>Switch to blueprint</span>
+    </button>
+    <a class="btn" href={links.resume} download data-nudge="down">Résumé <Icon name="download" size={14} /></a>
+    <a class="btn" href={links.github} rel="me">GitHub <Icon name="arrow-up-right" size={14} /></a>
+    <a class="btn" href={links.linkedin} rel="me">LinkedIn <Icon name="arrow-up-right" size={14} /></a>
+  </div>
+</dialog>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--bar-h);
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 100%;
+  }
+
+  /* ---------- brand ---------- */
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    text-decoration: none;
+  }
+
+  .brand__mark {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .brand:hover .brand__mark {
+    transform: rotate(-8deg);
+  }
+
+  .brand__tile {
+    fill: var(--ink);
+  }
+  .brand__ink {
+    stroke: var(--paper);
+  }
+  .brand__dim {
+    stroke: var(--signal);
+  }
+
+  .brand__name {
+    font-size: 0.98rem;
+    font-weight: 650;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .brand__rev {
+    display: none;
+    padding-left: 10px;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  /* ---------- sheet nav ---------- */
+
+  .nav {
+    display: none;
+  }
+
+  .nav ol {
+    display: flex;
+    gap: 2px;
+  }
+
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+
+  .nav__no {
+    color: var(--ink-3);
+    transition: color 0.2s;
+  }
+
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 3px;
+    height: 1px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+
+  .nav a[aria-current='true'] {
+    color: var(--ink);
+  }
+
+  .nav a[aria-current='true'] .nav__no {
+    color: var(--signal-ink);
+  }
+
+  .nav a[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+
+  /* ---------- actions ---------- */
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cmd {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .cmd:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .cmd__keys {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .cmd kbd {
+    font-size: 0.62rem;
+    height: 1.7em;
+  }
+
+  .theme {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .theme:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .theme__track {
+    position: relative;
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .theme__opt {
+    position: relative;
+    z-index: 1;
+    padding: 4px 7px;
+    transition: color 0.3s;
+  }
+
+  .theme__track::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--pill-w, 50%);
+    background: var(--ink);
+    transform: translateX(var(--pill-x, 0));
+    transition:
+      transform 0.45s var(--ease),
+      width 0.45s var(--ease);
+  }
+
+  .theme[aria-pressed='false'] .theme__opt[data-opt='light'],
+  .theme[aria-pressed='true'] .theme__opt[data-opt='dark'] {
+    color: var(--paper);
+  }
+
+  .resume {
+    display: none;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 640px) {
+    .resume {
+      display: inline-flex;
+    }
+    .theme {
+      padding: 0 3px;
+    }
+    .theme__track {
+      display: inline-flex;
+    }
+    .theme :global(.theme__icon) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .nav {
+      display: block;
+    }
+    .cmd {
+      display: inline-flex;
+    }
+    .menu-btn {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .brand__rev {
+      display: inline;
+    }
+  }
+
+  /* ---------- mobile sheet index ---------- */
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    background: inherit;
+    background-color: var(--paper);
+    overflow-y: auto;
+  }
+
+  .menu[open] {
+    display: flex;
+    flex-direction: column;
+    animation: menu-in 0.4s var(--ease);
+  }
+
+  .menu::backdrop {
+    background: transparent;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .menu__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--bar-h);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu__close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-right: -8px;
+  }
+
+  .menu__list {
+    padding-top: 8px;
+  }
+
+  .menu__list a {
+    display: grid;
+    grid-template-columns: 3.2ch 1fr;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .menu__no {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+
+  .menu__title {
+    font-size: clamp(2rem, 10vw, 3.25rem);
+    font-weight: 720;
+    font-stretch: 116%;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .menu__layer {
+    grid-column: 2;
+  }
+
+  .menu__list a[aria-current='true'] .menu__no {
+    color: var(--signal-ink);
+  }
+
+  .menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-block: 24px;
+  }
+</style>
+
+<script>
+  import { onSheetChange } from '../scripts/sheets';
+  import { onThemeChange, originOf, toggleTheme } from '../scripts/theme';
+
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav]'));
+  onSheetChange((sheet) => {
+    for (const a of navLinks) {
+      if (a.dataset.nav === sheet.id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  });
+
+  /* theme switches, in the bar and in the mobile menu */
+  const toggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+  for (const btn of toggles) {
+    btn.addEventListener('click', (event) => toggleTheme(originOf(event, btn)));
+  }
+
+  function placePill() {
+    for (const btn of toggles) {
+      const track = btn.querySelector<HTMLElement>('.theme__track');
+      if (!track || !track.offsetWidth) continue;
+      const active = track.querySelector<HTMLElement>(
+        `.theme__opt[data-opt="${btn.getAttribute('aria-pressed') === 'true' ? 'dark' : 'light'}"]`,
+      );
+      if (!active) continue;
+      track.style.setProperty('--pill-w', `${active.offsetWidth}px`);
+      track.style.setProperty('--pill-x', `${active.offsetLeft}px`);
+    }
+  }
+
+  onThemeChange((theme) => {
+    for (const btn of toggles) {
+      if (btn.dataset.themeToggle === 'switch') btn.setAttribute('aria-pressed', String(theme === 'dark'));
+      const label = btn.querySelector('[data-theme-label]');
+      if (label) label.textContent = theme === 'dark' ? 'Switch to paper' : 'Switch to blueprint';
+    }
+    placePill();
+  });
+  document.fonts?.ready.then(placePill);
+  window.addEventListener('resize', placePill, { passive: true });
+
+  /* ⌘ on Apple keyboards, Ctrl elsewhere */
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+    for (const k of document.querySelectorAll('[data-mod]')) k.textContent = '⌘';
+  }
+
+  /* mobile sheet index */
+  const menu = document.getElementById('menu') as HTMLDialogElement | null;
+  const opener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  if (menu && opener) {
+    opener.addEventListener('click', () => {
+      menu.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    });
+    menu.addEventListener('close', () => opener.setAttribute('aria-expanded', 'false'));
+    menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
+    for (const a of menu.querySelectorAll('a[href^="#"]')) a.addEventListener('click', () => menu.close());
+  }
+</script>
