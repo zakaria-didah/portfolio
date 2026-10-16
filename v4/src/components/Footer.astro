@@ -1,0 +1,125 @@
+---
+import Icon from './Icon.astro';
+import { profile, sheets } from '../data/site';
+
+const year = new Date().getFullYear();
+const of = String(sheets.length).padStart(2, '0');
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <dl class="foot__block">
+      <div class="foot__cell foot__cell--name">
+        <dt>Title</dt>
+        <dd>
+          <b>{profile.name}</b>
+          <span>Portfolio · drawing set</span>
+        </dd>
+      </div>
+      <div class="foot__cell">
+        <dt>Drawing no.</dt>
+        <dd class="mono">ZD-004</dd>
+      </div>
+      <div class="foot__cell">
+        <dt>Rev</dt>
+        <dd class="mono">{profile.revision} · {year}</dd>
+      </div>
+      <div class="foot__cell">
+        <dt>Sheet</dt>
+        <dd class="mono">{of} / {of}</dd>
+      </div>
+      <div class="foot__cell">
+        <dt>Scale</dt>
+        <dd class="mono">1:1</dd>
+      </div>
+    </dl>
+
+    <div class="foot__base">
+      <p>
+        Drawn and engineered by {profile.name} in {profile.location.split(',')[0]}. Built with Astro, set in Archivo and JetBrains
+        Mono. No trackers, no cookies.
+      </p>
+      <a class="btn btn--small" href="#cover" data-nudge="up">Back to top <Icon name="arrow-up" size={14} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding-block: 8px clamp(28px, 4vw, 48px);
+  }
+
+  .foot__block {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1.5px solid var(--ink);
+    background: var(--line-strong);
+  }
+
+  @media (min-width: 760px) {
+    .foot__block {
+      grid-template-columns: 2.2fr repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .foot__cell {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 12px 14px 14px;
+    background: var(--paper);
+  }
+
+  .foot__cell--name {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 760px) {
+    .foot__cell--name {
+      grid-column: auto;
+    }
+  }
+
+  .foot__cell dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .foot__cell dd {
+    display: grid;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .foot__cell dd b {
+    font-size: 1.1rem;
+    font-weight: 720;
+    font-stretch: 115%;
+    letter-spacing: -0.01em;
+  }
+
+  .foot__cell dd span {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .foot__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 18px;
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+
+  .foot__base p {
+    max-width: 70ch;
+  }
+</style>
