@@ -1,0 +1,377 @@
+---
+/**
+ * One detail drawing: callout, title, summary and links, a figure (slot), and
+ * numbered note balloons. Hovering a note lights every [data-part] with its key.
+ */
+import Icon from './Icon.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+  figure: { title: string; note?: string; animated?: boolean };
+}
+
+const { project: p, figure } = Astro.props;
+const host = (url: string) => new URL(url).host;
+---
+
+<article class="detail" id={p.id} aria-labelledby={`${p.id}-title`} data-detail>
+  <header class="detail__head">
+    <div class="detail__id" data-reveal>
+      <span class="callout" aria-hidden="true">{p.ref}</span>
+      <div class="detail__titles">
+        <p class="label">Detail {p.ref} · {p.kind}</p>
+        <h3 id={`${p.id}-title`} class="detail__name" style={`--len:${p.name.length}`}>{p.name}</h3>
+      </div>
+    </div>
+
+    <div class="detail__meta" data-reveal style="--d:1">
+      <p class="detail__summary">{p.summary}</p>
+      <ul class="chips" role="list" aria-label="Stack">
+        {p.stack.map((t) => <li class="chip">{t}</li>)}
+      </ul>
+      <div class="detail__links">
+        {
+          p.live && (
+            <a class="btn btn--primary btn--small" href={p.live} data-nudge="up-right">
+              {host(p.live)} <Icon name="arrow-up-right" size={14} />
+            </a>
+          )
+        }
+        {
+          p.source && (
+            <a class="btn btn--small" href={p.source} data-nudge="up-right">
+              Source <Icon name="arrow-up-right" size={14} />
+            </a>
+          )
+        }
+        {
+          p.badge && (
+            <span class="detail__badge label">
+              <Icon name="lock" size={13} /> {p.badge}
+            </span>
+          )
+        }
+      </div>
+      {
+        p.upstream && (
+          <p class="detail__upstream">
+            Fork of{' '}
+            <a class="link" href={p.upstream.href}>
+              {p.upstream.name}
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </header>
+
+  <figure class="fig detail__fig ticks" data-reveal>
+    <figcaption class="fig__cap label">
+      <span><b>Fig. {p.ref}-1</b> · {figure.title}</span>
+      <span class="fig__aside">
+        {figure.note && <span>{figure.note}</span>}
+        {
+          figure.animated && (
+            <button class="fig__pause" type="button" aria-pressed="false" data-fig-pause>
+              <Icon name="pause" size={12} class="fig__pause-on" />
+              <Icon name="play" size={12} class="fig__pause-off" />
+              <span>Pause</span>
+            </button>
+          )
+        }
+      </span>
+    </figcaption>
+    <div class="detail__canvas">
+      <slot />
+    </div>
+  </figure>
+
+  <ol class="notes" role="list" style={`--cols:${p.notes.length}`}>
+    {
+      p.notes.map((n, i) => (
+        <li class="note" data-note={n.key} data-reveal style={`--d:${i}`}>
+          <span class="balloon" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h4 class="note__title">{n.title}</h4>
+          <p class="note__text">{n.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</article>
+
+<style>
+  .detail {
+    padding-block: clamp(56px, 7vw, 96px);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: var(--bar-h);
+  }
+
+  .detail__head {
+    display: grid;
+    gap: 28px 48px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+
+  @media (min-width: 960px) {
+    .detail__head {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+
+  .detail__id {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(16px, 2.4vw, 28px);
+  }
+
+  /* drafting detail callout: a circled letter on a leader */
+  .callout {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(52px, 6vw, 72px);
+    aspect-ratio: 1;
+    margin-bottom: 0.35em;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);
+    font-weight: 600;
+  }
+
+  .detail__titles {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* the name always fits on one line of its column */
+  .detail__name {
+    margin-top: 10px;
+    font-size: min(5.5rem, calc(100cqi / (var(--len) * 0.75)));
+    font-weight: 780;
+    font-stretch: 122%;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .detail__meta {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+
+  .detail__summary {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .detail__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .detail__links .btn {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .detail__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px dashed var(--line-strong);
+  }
+
+  .detail__upstream {
+    font-size: 0.85rem;
+    color: var(--ink-3);
+  }
+
+  /* ---------- figure ---------- */
+
+  .detail__fig {
+    --tick-c: var(--signal);
+    --tick: 14px;
+    background-color: var(--surface);
+  }
+
+  .detail__canvas {
+    position: relative;
+    padding: clamp(14px, 2.4vw, 32px);
+    background-image: radial-gradient(var(--line) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    background-position: 8px 8px;
+  }
+
+  .fig__aside {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .fig__pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .fig__pause:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .fig__pause :global(.fig__pause-off),
+  .fig__pause[aria-pressed='true'] :global(.fig__pause-on) {
+    display: none;
+  }
+
+  .fig__pause[aria-pressed='true'] :global(.fig__pause-off) {
+    display: block;
+  }
+
+  .detail__fig[data-paused] :global(*),
+  .detail__fig[data-paused] :global(*::before),
+  .detail__fig[data-paused] :global(*::after) {
+    animation-play-state: paused !important;
+  }
+
+  /* ---------- note balloons ---------- */
+
+  .notes {
+    display: grid;
+    gap: 1px;
+    margin: clamp(20px, 3vw, 32px) 0 0;
+    padding: 0;
+    list-style: none;
+    background: var(--line);
+    border-block: 1px solid var(--line);
+  }
+
+  @media (min-width: 720px) {
+    .notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .notes {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+
+  .note {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    gap: 8px 12px;
+    padding: 18px 18px 22px 0;
+    background: var(--paper);
+    transition: background-color 0.3s;
+  }
+
+  @media (min-width: 720px) {
+    .note {
+      padding: 20px 22px 24px;
+    }
+  }
+
+  .note:hover {
+    background: var(--surface);
+  }
+
+  .note .balloon {
+    grid-row: span 2;
+  }
+
+  .note__title {
+    align-self: center;
+    font-size: 1.05rem;
+    font-weight: 650;
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+  }
+
+  .note__text {
+    grid-column: 2;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .balloon {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .note:hover .balloon {
+    border-color: var(--signal-strong);
+    background: var(--signal-strong);
+    color: var(--on-signal);
+  }
+</style>
+
+<script>
+  /* pause / resume for animated figures (WCAG 2.2.2); figures listen for figure:pause */
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-fig-pause]')) {
+    const figure = btn.closest<HTMLElement>('figure');
+    const label = btn.querySelector('span');
+    btn.addEventListener('click', () => {
+      const paused = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(paused));
+      if (label) label.textContent = paused ? 'Play' : 'Pause';
+      figure?.toggleAttribute('data-paused', paused);
+      figure?.dispatchEvent(new CustomEvent('figure:pause', { detail: paused }));
+    });
+  }
+
+  for (const detail of document.querySelectorAll<HTMLElement>('[data-detail]')) {
+    const parts = Array.from(detail.querySelectorAll<Element>('[data-part]'));
+    for (const note of detail.querySelectorAll<HTMLElement>('[data-note]')) {
+      const key = note.dataset.note;
+      const lit = parts.filter((el) => (el.getAttribute('data-part') ?? '').split(' ').includes(key ?? ''));
+      note.addEventListener('pointerenter', () => {
+        detail.classList.add('is-lighting');
+        for (const el of lit) el.classList.add('is-lit');
+      });
+      note.addEventListener('pointerleave', () => {
+        detail.classList.remove('is-lighting');
+        for (const el of lit) el.classList.remove('is-lit');
+      });
+    }
+  }
+</script>
