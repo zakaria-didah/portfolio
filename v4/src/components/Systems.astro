@@ -1,0 +1,1009 @@
+---
+/**
+ * The C / C++ drawer. Each card carries a working model of its project that plays
+ * once when it scrolls into view and replays on hover or focus. Nothing loops.
+ */
+import Icon from './Icon.astro';
+import { links, systems } from '../data/site';
+
+const map = ['###########', '#P..C#...E#', '#.#....#..#', '#..C.#..C.#', '###########'];
+const philosophers = Array.from({ length: 5 }, (_, i) => {
+  const a = ((-90 + i * 72) * Math.PI) / 180;
+  const f = ((-90 + i * 72 + 36) * Math.PI) / 180;
+  return {
+    x: +(70 + 38 * Math.cos(a)).toFixed(2),
+    y: +(56 + 38 * Math.sin(a)).toFixed(2),
+    f1: [+(70 + 15 * Math.cos(f)).toFixed(2), +(56 + 15 * Math.sin(f)).toFixed(2)],
+    f2: [+(70 + 27 * Math.cos(f)).toFixed(2), +(56 + 27 * Math.sin(f)).toFixed(2)],
+  };
+});
+const rpn = '8 9 * 9 - 9 - 9 - 4 - 1 +'.split(' ');
+const command = 'cat notes | grep todo | wc -l';
+---
+
+<ol class="sys" role="list">
+  {
+    systems.map((p, i) => (
+      <li class="sys__card" data-viz={p.viz} data-reveal style={`--d:${i % 3}`}>
+        <div class="sys__top">
+          <span class="label">E.{i + 1}</span>
+          <span class="sys__lang mono">{p.lang}</span>
+        </div>
+
+        <div class="sys__viz" aria-hidden="true">
+          {p.viz === 'shell' && (
+            <div class="sh">
+              <p class="sh__line mono">
+                <span class="sh__ps">$</span>
+                <span class="sh__cmd" data-cmd={command}>
+                  {command}
+                </span>
+                <span class="sh__caret" />
+              </p>
+              <div class="sh__procs mono">
+                <span class="sh__proc">cat</span>
+                <span class="sh__pipe">
+                  <i />
+                </span>
+                <span class="sh__proc">grep</span>
+                <span class="sh__pipe">
+                  <i />
+                </span>
+                <span class="sh__proc">wc</span>
+              </div>
+              <p class="sh__out mono">
+                <span>3</span>
+                <span class="sh__ps">$</span>
+              </p>
+            </div>
+          )}
+
+          {p.viz === 'philo' && (
+            <div class="ph">
+              <svg viewBox="0 0 140 112" class="ph__svg">
+                <circle cx="70" cy="56" r="20" class="ph__table" />
+                {philosophers.map((ph) => (
+                  <line x1={ph.f1[0]} y1={ph.f1[1]} x2={ph.f2[0]} y2={ph.f2[1]} class="ph__fork" />
+                ))}
+                {philosophers.map((ph) => (
+                  <circle cx={ph.x} cy={ph.y} r="9" class="ph__p" />
+                ))}
+              </svg>
+              <p class="ph__meta mono">
+                meals <b data-meals>20</b> · deaths <b>0</b>
+              </p>
+            </div>
+          )}
+
+          {p.viz === 'pushswap' && (
+            <div class="ps">
+              <div class="ps__stacks">
+                <span class="ps__name mono">a</span>
+                <span class="ps__name ps__name--b mono">b</span>
+                {[3, 5, 1, 6, 2, 4].map((v) => (
+                  <span class="ps__bar" data-v={v} style={`--v:${v}; --y:${v - 1}`} />
+                ))}
+              </div>
+              <p class="ps__ops mono">
+                <span data-op>sorted</span>
+                <span>
+                  ops <b data-count>11</b>
+                </span>
+              </p>
+            </div>
+          )}
+
+          {p.viz === 'tiles' && (
+            <div class="tl" style={`--cols:${map[0].length}; --rows:${map.length}`}>
+              <div class="tl__map">
+                {map.flatMap((row, y) =>
+                  [...row].map((c, x) => (
+                    <span
+                      class:list={[
+                        'tl__cell',
+                        { 'tl__cell--wall': c === '#', 'tl__cell--item': c === 'C', 'tl__cell--exit': c === 'E' },
+                      ]}
+                      data-x={x}
+                      data-y={y}
+                    />
+                  )),
+                )}
+                <span class="tl__player" />
+              </div>
+            </div>
+          )}
+
+          {p.viz === 'rpn' && (
+            <div class="rp">
+              <p class="rp__tokens mono">
+                {rpn.map((t) => (
+                  <span class:list={['rp__tok', { 'rp__tok--op': '+-*/'.includes(t) }]}>{t}</span>
+                ))}
+              </p>
+              <div class="rp__row">
+                <span class="rp__label mono">stack</span>
+                <p class="rp__stack mono" data-stack>
+                  <span>42</span>
+                </p>
+                <p class="rp__result mono">
+                  = <b>42</b>
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <h4 class="sys__name">
+          <a class="sys__link" href={p.href}>
+            {p.name}
+            <Icon name="arrow-up-right" size={16} />
+          </a>
+        </h4>
+        <p class="sys__spec">{p.spec}</p>
+        <ul class="sys__tags" role="list">
+          {p.tags.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+
+  <li class="sys__card sys__more" data-reveal style="--d:2">
+    <div class="sys__top">
+      <span class="label">E.{systems.length + 1}</span>
+      <span class="sys__lang mono">git</span>
+    </div>
+    <p class="sys__more-big">Everything else is on GitHub.</p>
+    <h4 class="sys__name">
+      <a class="sys__link" href={links.github} rel="me">
+        github.com/{links.githubHandle}
+        <Icon name="arrow-up-right" size={16} />
+      </a>
+    </h4>
+  </li>
+</ol>
+
+<style>
+  .sys {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--ink);
+    background: var(--line-strong);
+  }
+
+  @media (min-width: 720px) {
+    .sys {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .sys {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .sys__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 16px 18px 22px;
+    background: var(--paper);
+    transition: background-color 0.3s;
+  }
+
+  .sys__card:hover {
+    background: var(--surface);
+  }
+
+  .sys__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sys__lang {
+    padding: 2px 7px;
+    border: 1px solid var(--line-strong);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .sys__viz {
+    display: grid;
+    place-items: center;
+    height: 140px;
+    margin-block: 4px 6px;
+    padding: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .sys__name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+
+  .sys__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  /* the whole card is the click target */
+  .sys__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .sys__link :global(svg) {
+    color: var(--ink-3);
+    transition:
+      transform 0.3s var(--ease),
+      color 0.2s;
+  }
+
+  .sys__card:hover .sys__link :global(svg) {
+    color: var(--signal-ink);
+    transform: translate(2px, -2px);
+  }
+
+  .sys__card:has(.sys__link:focus-visible) {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+  }
+
+  .sys__link:focus-visible {
+    outline: none;
+  }
+
+  .sys__spec {
+    font-size: 0.93rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .sys__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: auto 0 0;
+    padding: 4px 0 0;
+    list-style: none;
+  }
+
+  .sys__tags li {
+    padding: 2px 7px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-2);
+  }
+
+  .sys__more {
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .sys__more:hover {
+    background: var(--signal-strong);
+    color: var(--on-signal);
+  }
+
+  .sys__more .label,
+  .sys__more .sys__lang {
+    color: inherit;
+    border-color: currentColor;
+    opacity: 0.75;
+  }
+
+  .sys__more-big {
+    font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem);
+    font-weight: 750;
+    font-stretch: 118%;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .sys__more .sys__name {
+    font-size: 1rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+
+  .sys__more .sys__link :global(svg) {
+    color: inherit;
+  }
+
+  /* ---------- minishell ---------- */
+
+  .sh {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    font-size: 0.78rem;
+  }
+
+  .sh__line,
+  .sh__out {
+    display: flex;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .sh__ps {
+    color: var(--signal-ink);
+    font-weight: 700;
+  }
+
+  .sh__caret {
+    width: 7px;
+    height: 1.1em;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  .sys__card.is-playing .sh__caret {
+    opacity: 1;
+  }
+
+  .sh__procs {
+    display: flex;
+    align-items: center;
+  }
+
+  .sh__proc {
+    padding: 4px 9px;
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    font-weight: 600;
+    transition:
+      opacity 0.3s,
+      transform 0.3s var(--ease);
+  }
+
+  .sh__pipe {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    min-width: 18px;
+    background: var(--ink-3);
+    transition: opacity 0.3s;
+  }
+
+  .sh__pipe i {
+    position: absolute;
+    top: -2.5px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    background: var(--signal);
+    opacity: 0;
+  }
+
+  .sys__card.is-flowing .sh__pipe i {
+    animation: flow 0.9s var(--ease-in-out) 2;
+  }
+
+  @keyframes flow {
+    0% {
+      opacity: 1;
+      left: 0;
+    }
+    100% {
+      opacity: 1;
+      left: calc(100% - 6px);
+    }
+  }
+
+  .sh__out {
+    transition: opacity 0.3s;
+  }
+
+  .sh:not(.is-done) .sh__out,
+  .sh .is-off {
+    opacity: 0;
+  }
+
+  .sh .sh__proc.is-off {
+    transform: translateY(4px);
+  }
+
+  /* ---------- philosophers ---------- */
+
+  .ph {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+
+  .ph__svg {
+    width: 128px;
+    height: auto;
+  }
+
+  .ph__table {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-dasharray: 3 3;
+  }
+
+  .ph__fork {
+    stroke: var(--ink-3);
+    stroke-width: 2;
+    stroke-linecap: round;
+    transition: stroke 0.2s;
+  }
+
+  .ph__fork.is-held {
+    stroke: var(--signal);
+  }
+
+  .ph__p {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+    transition: fill 0.2s;
+  }
+
+  .ph__p.is-eating {
+    fill: var(--signal);
+    stroke: var(--signal);
+  }
+
+  .ph__meta {
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+
+  .ph__meta b {
+    color: var(--ink);
+  }
+
+  /* ---------- push_swap ---------- */
+
+  .ps {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .ps__stacks {
+    position: relative;
+    height: 96px;
+  }
+
+  .ps__name {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+
+  .ps__name--b {
+    left: 52%;
+  }
+
+  .ps__bar {
+    --x: 0%;
+    --y: 0;
+    position: absolute;
+    top: 16px;
+    left: 12px;
+    width: calc(6% + var(--v) * 5.5%);
+    height: 9px;
+    background: var(--ink);
+    transform: translate(var(--x), calc(var(--y) * 13px));
+    transition: transform 0.28s var(--ease);
+  }
+
+  .ps__bar[data-v='1'] {
+    background: var(--signal);
+  }
+
+  .ps__ops {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--ink-3);
+  }
+
+  .ps__ops [data-op] {
+    color: var(--signal-ink);
+    font-weight: 600;
+  }
+
+  .ps__ops b {
+    color: var(--ink);
+  }
+
+  /* ---------- so_long ---------- */
+
+  .tl {
+    width: min(100%, 300px);
+  }
+
+  .tl__map {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    aspect-ratio: calc(var(--cols) / var(--rows));
+  }
+
+  .tl__cell--wall {
+    background: repeating-linear-gradient(45deg, var(--ink-3) 0 1.5px, transparent 1.5px 4px);
+    outline: 1px solid var(--line-strong);
+  }
+
+  .tl__cell--item::after {
+    content: '';
+    display: block;
+    width: 34%;
+    aspect-ratio: 1;
+    margin: 33% auto 0;
+    background: var(--signal);
+    transform: rotate(45deg);
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.25s;
+  }
+
+  .tl__cell--item.is-taken::after {
+    opacity: 0;
+    transform: rotate(45deg) scale(2);
+  }
+
+  .tl__cell--exit {
+    border: 2px solid var(--ink-3);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  .tl.is-open .tl__cell--exit {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+  }
+
+  .tl__player {
+    --x: 1;
+    --y: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% / var(--cols));
+    height: calc(100% / var(--rows));
+    transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+    transition: transform 0.13s linear;
+  }
+
+  .tl__player::after {
+    content: '';
+    display: block;
+    width: 62%;
+    height: 62%;
+    margin: 19%;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* ---------- cpp09 RPN ---------- */
+
+  .rp {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .rp__tokens {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    font-size: 0.78rem;
+  }
+
+  .rp__tok {
+    min-width: 1.6em;
+    padding: 2px 4px;
+    border: 1px solid var(--line-strong);
+    text-align: center;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .rp__tok--op {
+    color: var(--signal-ink);
+    font-weight: 700;
+  }
+
+  .rp__tok.is-now {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .rp__tok.is-used {
+    opacity: 0.4;
+  }
+
+  .rp__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rp__label {
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+
+  .rp__stack {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-height: 30px;
+    padding: 3px;
+    border: 1px solid var(--line-strong);
+    border-left: 2px solid var(--ink);
+  }
+
+  .rp__stack span {
+    padding: 2px 7px;
+    background: var(--surface);
+    border: 1px solid var(--ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    animation: push 0.2s var(--ease);
+  }
+
+  @keyframes push {
+    from {
+      transform: translateX(-6px);
+      opacity: 0;
+    }
+  }
+
+  .rp__result {
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+
+  .rp__result b {
+    font-size: 1.5rem;
+    color: var(--signal-ink);
+  }
+
+  .rp:not(.is-done) .rp__result {
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  /* Each model exposes reset → play → final. A card plays once on view, replays on hover. */
+  type Wait = (ms: number) => Promise<void>;
+  interface Model {
+    reset(): void;
+    play(wait: Wait): Promise<void>;
+    final(): void;
+  }
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function shell(card: HTMLElement): Model {
+    const root = card.querySelector<HTMLElement>('.sh')!;
+    const cmd = root.querySelector<HTMLElement>('.sh__cmd')!;
+    const full = cmd.dataset.cmd ?? '';
+    const parts = Array.from(root.querySelectorAll<HTMLElement>('.sh__proc, .sh__pipe'));
+    return {
+      reset() {
+        cmd.textContent = '';
+        for (const p of parts) p.classList.add('is-off');
+        root.classList.remove('is-done');
+        card.classList.remove('is-flowing');
+      },
+      async play(wait) {
+        for (let i = 1; i <= full.length; i++) {
+          cmd.textContent = full.slice(0, i);
+          await wait(34);
+        }
+        await wait(200);
+        for (const p of parts) {
+          p.classList.remove('is-off');
+          await wait(120);
+        }
+        card.classList.add('is-flowing');
+        await wait(1500);
+        root.classList.add('is-done');
+      },
+      final() {
+        cmd.textContent = full;
+        for (const p of parts) p.classList.remove('is-off');
+        root.classList.add('is-done');
+        card.classList.remove('is-flowing');
+      },
+    };
+  }
+
+  function philo(card: HTMLElement): Model {
+    const people = Array.from(card.querySelectorAll<SVGCircleElement>('.ph__p'));
+    const forks = Array.from(card.querySelectorAll<SVGLineElement>('.ph__fork'));
+    const meals = card.querySelector<HTMLElement>('[data-meals]')!;
+    const clear = () => {
+      for (const el of [...people, ...forks]) el.classList.remove('is-eating', 'is-held');
+    };
+    return {
+      reset() {
+        clear();
+        meals.textContent = '0';
+      },
+      async play(wait) {
+        let eaten = 0;
+        // two non-adjacent philosophers eat per phase: never a shared fork, never a deadlock
+        for (let k = 0; k < 10; k++) {
+          clear();
+          for (const p of [k % 5, (k + 2) % 5]) {
+            people[p].classList.add('is-eating');
+            forks[(p + 4) % 5].classList.add('is-held');
+            forks[p].classList.add('is-held');
+          }
+          eaten += 2;
+          meals.textContent = String(eaten);
+          await wait(420);
+        }
+        clear();
+      },
+      final() {
+        clear();
+        meals.textContent = '20';
+      },
+    };
+  }
+
+  function pushswap(card: HTMLElement): Model {
+    const bars = new Map(
+      Array.from(card.querySelectorAll<HTMLElement>('.ps__bar')).map((b) => [Number(b.dataset.v), b]),
+    );
+    const stacks = card.querySelector<HTMLElement>('.ps__stacks')!;
+    const opEl = card.querySelector<HTMLElement>('[data-op]')!;
+    const countEl = card.querySelector<HTMLElement>('[data-count]')!;
+    const start = [3, 5, 1, 6, 2, 4];
+
+    const place = (a: number[], b: number[]) => {
+      a.forEach((v, i) => {
+        const bar = bars.get(v)!;
+        bar.style.setProperty('--x', '0%');
+        bar.style.setProperty('--y', String(i));
+      });
+      b.forEach((v, i) => {
+        const bar = bars.get(v)!;
+        bar.style.setProperty('--x', `${Math.round(stacks.clientWidth * 0.52)}px`);
+        bar.style.setProperty('--y', String(i));
+      });
+    };
+
+    /** the real push_swap instruction set on two stacks (index 0 is the top) */
+    function solve() {
+      const a = [...start];
+      const b: number[] = [];
+      const ops: string[] = [];
+      const frames: [number[], number[]][] = [];
+      const run = (op: string) => {
+        if (op === 'sa') [a[0], a[1]] = [a[1], a[0]];
+        if (op === 'ra') a.push(a.shift()!);
+        if (op === 'rra') a.unshift(a.pop()!);
+        if (op === 'pb') b.unshift(a.shift()!);
+        if (op === 'pa') a.unshift(b.shift()!);
+        ops.push(op);
+        frames.push([[...a], [...b]]);
+      };
+      while (a.length > 3) {
+        const i = a.indexOf(Math.min(...a));
+        if (i <= a.length / 2) for (let k = 0; k < i; k++) run('ra');
+        else for (let k = i; k < a.length; k++) run('rra');
+        run('pb');
+      }
+      const [x, y, z] = a;
+      if (x > y && y < z && x < z) run('sa');
+      else if (x > y && y > z) (run('sa'), run('rra'));
+      else if (x > y && y < z && x > z) run('ra');
+      else if (x < y && y > z && x < z) (run('sa'), run('ra'));
+      else if (x < y && y > z && x > z) run('rra');
+      while (b.length) run('pa');
+      return { ops, frames };
+    }
+
+    const { ops, frames } = solve();
+    return {
+      reset() {
+        place(start, []);
+        opEl.textContent = 'ready';
+        countEl.textContent = '0';
+      },
+      async play(wait) {
+        await wait(300);
+        for (let i = 0; i < ops.length; i++) {
+          place(...frames[i]);
+          opEl.textContent = ops[i];
+          countEl.textContent = String(i + 1);
+          await wait(430);
+        }
+        opEl.textContent = 'sorted';
+      },
+      final() {
+        place(...frames[frames.length - 1]);
+        opEl.textContent = 'sorted';
+        countEl.textContent = String(ops.length);
+      },
+    };
+  }
+
+  function tiles(card: HTMLElement): Model {
+    const root = card.querySelector<HTMLElement>('.tl')!;
+    const player = root.querySelector<HTMLElement>('.tl__player')!;
+    const cells = Array.from(root.querySelectorAll<HTMLElement>('.tl__cell'));
+    const at = (x: number, y: number) => cells.find((c) => +c.dataset.x! === x && +c.dataset.y! === y)!;
+    const walls = new Set(cells.filter((c) => c.classList.contains('tl__cell--wall')).map((c) => `${c.dataset.x},${c.dataset.y}`));
+    const items = cells.filter((c) => c.classList.contains('tl__cell--item'));
+    const exit = cells.find((c) => c.classList.contains('tl__cell--exit'))!;
+    const pos = (c: HTMLElement): [number, number] => [+c.dataset.x!, +c.dataset.y!];
+
+    /** breadth-first search on the tile grid, the same check so_long uses to validate maps */
+    function bfs(from: [number, number], to: [number, number]) {
+      const key = (p: [number, number]) => `${p[0]},${p[1]}`;
+      const prev = new Map<string, [number, number] | null>([[key(from), null]]);
+      const queue: [number, number][] = [from];
+      while (queue.length) {
+        const cur = queue.shift()!;
+        if (key(cur) === key(to)) break;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n: [number, number] = [cur[0] + dx, cur[1] + dy];
+          if (walls.has(key(n)) || prev.has(key(n))) continue;
+          prev.set(key(n), cur);
+          queue.push(n);
+        }
+      }
+      const path: [number, number][] = [];
+      for (let p: [number, number] | null | undefined = to; p; p = prev.get(key(p))) path.unshift(p);
+      return path.slice(1);
+    }
+
+    // nearest item first, then the exit
+    const route: [number, number][] = [];
+    let here: [number, number] = [1, 1];
+    const left = items.map(pos);
+    while (left.length) {
+      left.sort((p, q) => bfs(here, p).length - bfs(here, q).length);
+      const target = left.shift()!;
+      route.push(...bfs(here, target));
+      here = target;
+    }
+    route.push(...bfs(here, pos(exit)));
+
+    const move = ([x, y]: [number, number]) => {
+      player.style.setProperty('--x', String(x));
+      player.style.setProperty('--y', String(y));
+    };
+
+    return {
+      reset() {
+        move([1, 1]);
+        for (const it of items) it.classList.remove('is-taken');
+        root.classList.remove('is-open');
+      },
+      async play(wait) {
+        await wait(250);
+        for (const step of route) {
+          move(step);
+          const cell = at(...step);
+          if (cell.classList.contains('tl__cell--item')) cell.classList.add('is-taken');
+          if (items.every((it) => it.classList.contains('is-taken'))) root.classList.add('is-open');
+          await wait(150);
+        }
+      },
+      final() {
+        move(pos(exit));
+        for (const it of items) it.classList.add('is-taken');
+        root.classList.add('is-open');
+      },
+    };
+  }
+
+  function rpn(card: HTMLElement): Model {
+    const root = card.querySelector<HTMLElement>('.rp')!;
+    const toks = Array.from(root.querySelectorAll<HTMLElement>('.rp__tok'));
+    const stackEl = root.querySelector<HTMLElement>('[data-stack]')!;
+    const show = (stack: number[]) => {
+      stackEl.replaceChildren(
+        ...stack.map((n) => {
+          const s = document.createElement('span');
+          s.textContent = String(n);
+          return s;
+        }),
+      );
+    };
+    return {
+      reset() {
+        for (const t of toks) t.classList.remove('is-now', 'is-used');
+        root.classList.remove('is-done');
+        show([]);
+      },
+      async play(wait) {
+        const stack: number[] = [];
+        for (const t of toks) {
+          for (const u of toks) u.classList.remove('is-now');
+          t.classList.add('is-now');
+          const tok = t.textContent ?? '';
+          if ('+-*/'.includes(tok)) {
+            const b = stack.pop()!;
+            const a = stack.pop()!;
+            stack.push(tok === '+' ? a + b : tok === '-' ? a - b : tok === '*' ? a * b : Math.trunc(a / b));
+          } else stack.push(Number(tok));
+          show(stack);
+          await wait(360);
+          t.classList.remove('is-now');
+          t.classList.add('is-used');
+        }
+        root.classList.add('is-done');
+      },
+      final() {
+        for (const t of toks) t.classList.remove('is-now', 'is-used');
+        show([42]);
+        root.classList.add('is-done');
+      },
+    };
+  }
+
+  const builders: Record<string, (card: HTMLElement) => Model> = { shell, philo, pushswap, tiles, rpn };
+
+  for (const card of document.querySelectorAll<HTMLElement>('.sys__card[data-viz]')) {
+    const model = builders[card.dataset.viz ?? '']?.(card);
+    if (!model) continue;
+    let token = 0;
+    let played = false;
+
+    const play = () => {
+      if (reduce.matches || card.classList.contains('is-playing')) return;
+      const mine = ++token;
+      const wait: Wait = (ms) =>
+        new Promise((resolve, reject) => setTimeout(() => (mine === token ? resolve() : reject(new Error('stale'))), ms));
+      card.classList.add('is-playing');
+      model.reset();
+      model
+        .play(wait)
+        .then(() => model.final())
+        .catch(() => {})
+        .finally(() => mine === token && card.classList.remove('is-playing'));
+    };
+
+    model.final();
+    new IntersectionObserver(
+      ([entry], io) => {
+        if (!entry.isIntersecting || played) return;
+        played = true;
+        io.disconnect();
+        play();
+      },
+      { threshold: 0.6 },
+    ).observe(card);
+    card.addEventListener('pointerenter', play);
+    card.addEventListener('focusin', play);
+  }
+</script>
