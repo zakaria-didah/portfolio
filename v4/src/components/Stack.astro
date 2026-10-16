@@ -1,0 +1,589 @@
+---
+import SheetHeader from './SheetHeader.astro';
+import { frames, languages, layers, refs, sheet, type Layer, type Ref } from '../data/site';
+
+const s = sheet('stack');
+const pad = (n: number) => String(n).padStart(2, '0');
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+const rows: { layer: Layer; cross: boolean }[] = [
+  ...layers.map((layer) => ({ layer, cross: false })),
+  ...frames.map((layer) => ({ layer, cross: true })),
+];
+
+const partCount = rows.reduce((n, r) => n + r.layer.parts.length, 0);
+const rowRefs = (layer: Layer) => [...new Set(layer.parts.flatMap((p) => p.refs))].sort() as Ref[];
+const allRefs = Object.keys(refs) as Ref[];
+
+const list = (names: string[]) =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+const idle = (layer: Layer) => {
+  const used = rowRefs(layer).map((r) => refs[r].name);
+  const n = `${layer.parts.length} parts`;
+  return used.length ? `${n} · traced to ${list(used)}` : `${n} · everyday toolkit`;
+};
+---
+
+<section
+  id="stack"
+  class="sheet stack"
+  aria-labelledby="stack-title"
+  data-sheet-no={s.no}
+  data-sheet-title={s.title}
+  data-sheet-layer={s.layer}
+>
+  <div class="wrap">
+    <SheetHeader id="stack" />
+
+    <header class="stack__head">
+      <h2 id="stack-title" class="sheet-title" data-reveal>Bill of<br />materials.</h2>
+      <div class="stack__intro" data-reveal style="--d:1">
+        <p class="lede">
+          Every part I build with, itemised by layer and traced to the work where it is used. Pick a part to follow
+          its trace.
+        </p>
+        <ul class="legend" role="list" aria-label="Reference key">
+          {
+            allRefs.map((r) => (
+              <li>
+                <a class="ref ref--key" href={refs[r].href} aria-label={`${r}: ${refs[r].name}`}>
+                  {r}
+                </a>
+                <span>{refs[r].name}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+
+    <!-- languages -->
+    <div class="bom-title" data-reveal>
+      <h3 class="label">Languages</h3>
+      <span class="bom-title__rule"></span>
+      <span class="label">{pad(languages.length)} parts</span>
+    </div>
+
+    <ol class="langs" role="list">
+      {
+        languages.map((lang, i) => (
+          <li class="lang" data-reveal style={`--d:${i % 4}`}>
+            <div class="lang__top">
+              <span class="label">{pad(i + 1)}</span>
+              <span class="lang__refs">
+                {lang.refs.map((r) => (
+                  <a class="ref" href={refs[r].href} aria-label={`Used in ${refs[r].name}`} title={refs[r].name}>
+                    {r}
+                  </a>
+                ))}
+              </span>
+            </div>
+            <h4 class="lang__name" style={`--len:${Math.max(lang.name.length, 3)}`}>
+              {lang.name}
+            </h4>
+            <p class="lang__role label">{lang.role}</p>
+            <p class="lang__note">{lang.note}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <!-- layers -->
+    <div class="bom-title" data-reveal>
+      <h3 class="label">Layers &amp; frames</h3>
+      <span class="bom-title__rule"></span>
+      <span class="label">{pad(partCount)} parts</span>
+    </div>
+
+    <div class="bom">
+      {
+        rows.map(({ layer, cross }, i) => {
+          const id = `layer-${layer.code.toLowerCase()}`;
+          const used = rowRefs(layer);
+          return (
+            <>
+              {cross && i === layers.length && (
+                <p class="bom__divider label">
+                  <span>Cross-cutting · runs through every layer</span>
+                </p>
+              )}
+              <div class:list={['layer', { 'layer--cross': cross }]} id={id} data-bom-row data-reveal>
+                <div class="layer__code mono" aria-hidden="true">
+                  {layer.code}
+                </div>
+                <div class="layer__name">
+                  <h4 id={`${id}-name`}>{layer.name}</h4>
+                  <p class="label">{layer.blurb}</p>
+                </div>
+
+                <div class="layer__parts">
+                  <ul class="parts" role="list">
+                    {layer.parts.map((part) => (
+                      <li>
+                        <button
+                          class="part"
+                          type="button"
+                          aria-pressed="false"
+                          aria-controls={`${id}-trace`}
+                          data-part={slug(part.name)}
+                          data-refs={part.refs.join(',')}
+                        >
+                          {part.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div class="trace" id={`${id}-trace`} aria-live="polite">
+                    <p class="trace__item trace__item--idle" data-for="">
+                      <span class="trace__arrow" aria-hidden="true" />
+                      {idle(layer)}
+                    </p>
+                    {layer.parts.map((part) => (
+                      <p class="trace__item" data-for={slug(part.name)} hidden>
+                        <span class="trace__arrow" aria-hidden="true" />
+                        <b>{part.name}</b>
+                        {part.refs.length ? (
+                          <>
+                            <span class="trace__sep">used in</span>
+                            {part.refs.map((r, k) => (
+                              <>
+                                {k > 0 && <span class="trace__sep">+</span>}
+                                <a class="link" href={refs[r].href}>
+                                  {refs[r].name}
+                                </a>
+                                <span class="trace__what">({refs[r].what})</span>
+                              </>
+                            ))}
+                          </>
+                        ) : (
+                          <span class="trace__sep">everyday toolkit, not tied to one project on this page.</span>
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="layer__refs" aria-label="Referenced in">
+                  {used.length ? (
+                    used.map((r) => (
+                      <a class="ref" href={refs[r].href} data-ref={r} title={refs[r].name} aria-label={refs[r].name}>
+                        {r}
+                      </a>
+                    ))
+                  ) : (
+                    <span class="label">—</span>
+                  )}
+                </div>
+              </div>
+            </>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack__head {
+    display: grid;
+    gap: 24px 48px;
+    margin-bottom: clamp(48px, 6vw, 80px);
+  }
+
+  @media (min-width: 960px) {
+    .stack__head {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: end;
+    }
+  }
+
+  .stack__intro {
+    display: grid;
+    gap: 22px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ---------- detail callout circles ---------- */
+
+  .ref {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      color 0.25s,
+      transform 0.25s var(--ease);
+  }
+
+  .ref:hover,
+  .ref.is-lit {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    color: var(--signal-ink);
+  }
+
+  .ref.is-lit {
+    transform: scale(1.12);
+  }
+
+  /* ---------- section titles inside the sheet ---------- */
+
+  .bom-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .bom-title h3 {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .bom-title__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  /* ---------- languages ---------- */
+
+  .langs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin-bottom: clamp(56px, 7vw, 88px);
+    padding: 0;
+    border: 1px solid var(--ink);
+    background: var(--line-strong);
+    list-style: none;
+  }
+
+  @media (min-width: 900px) {
+    .langs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .lang {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 16px 16px 20px;
+    background: var(--paper);
+    transition: background-color 0.3s;
+  }
+
+  .lang:hover {
+    background: var(--surface);
+  }
+
+  .lang__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 26px;
+    margin-bottom: clamp(14px, 2.4vw, 28px);
+  }
+
+  .lang__refs {
+    display: flex;
+    gap: 4px;
+  }
+
+  /* every name sits in a box as tall as the biggest possible name, so role labels align */
+  .lang__name {
+    --name-max: min(3.4rem, calc(100cqi / 2.16));
+    display: flex;
+    align-items: flex-end;
+    min-height: calc(var(--name-max) * 0.95);
+    font-size: min(3.4rem, calc(100cqi / (var(--len) * 0.72)));
+    font-weight: 760;
+    font-stretch: 120%;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .lang__role {
+    color: var(--signal-ink);
+  }
+
+  .lang__note {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  /* ---------- layers ---------- */
+
+  .bom {
+    border-top: 1px solid var(--ink);
+  }
+
+  .layer {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'code name refs'
+      'parts parts parts';
+    gap: 14px 16px;
+    padding: 20px 0 18px;
+    border-bottom: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--bar-h) + 40px);
+  }
+
+  @media (min-width: 900px) {
+    .layer {
+      grid-template-columns: 64px 220px minmax(0, 1fr) 96px;
+      grid-template-areas: 'code name parts refs';
+      gap: 24px;
+      padding: 24px 0 20px;
+    }
+  }
+
+  .layer:target {
+    animation: target-flash 2.2s var(--ease);
+  }
+
+  @keyframes target-flash {
+    0%,
+    30% {
+      background: var(--signal-wash);
+    }
+  }
+
+  .layer__code {
+    grid-area: code;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 900px) {
+    .layer__code {
+      width: 64px;
+      height: 64px;
+      font-size: 1.05rem;
+    }
+  }
+
+  .layer--cross .layer__code {
+    border-style: dashed;
+    font-size: 0.78rem;
+  }
+
+  .layer__name {
+    grid-area: name;
+    align-self: center;
+  }
+
+  .layer__name h4 {
+    font-size: var(--step-2);
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .layer__name .label {
+    margin-top: 6px;
+  }
+
+  .layer__parts {
+    grid-area: parts;
+    min-width: 0;
+  }
+
+  .layer__refs {
+    grid-area: refs;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-self: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  @media (min-width: 900px) {
+    .layer__refs {
+      align-self: start;
+      padding-top: 4px;
+    }
+  }
+
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .part {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .part:hover,
+  .part.is-preview {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .part[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ---------- trace line ---------- */
+
+  .trace {
+    position: relative;
+    min-height: 3em;
+    margin-top: 12px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 900px) {
+    .trace {
+      min-height: 1.6em;
+    }
+  }
+
+  .trace__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 7px;
+  }
+
+  .trace__item[hidden] {
+    display: none;
+  }
+
+  .trace__item--idle {
+    color: var(--ink-3);
+  }
+
+  .trace__item b {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .trace__sep {
+    color: var(--ink-3);
+  }
+
+  .trace__what {
+    color: var(--ink-3);
+  }
+
+  .trace__item a {
+    font-weight: 600;
+    color: var(--signal-ink);
+  }
+
+  .trace__arrow {
+    position: relative;
+    width: 14px;
+    height: 9px;
+    flex: none;
+    align-self: center;
+    border-left: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateY(-3px);
+  }
+
+  .trace__item:not(.trace__item--idle) .trace__arrow {
+    color: var(--signal);
+  }
+
+  /* ---------- cross-cutting divider ---------- */
+
+  .bom__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 0 10px;
+    border-bottom: 1px dashed var(--line-strong);
+  }
+
+  .bom__divider::before {
+    content: '';
+    width: 24px;
+    border-top: 1px dashed var(--ink-3);
+  }
+</style>
+
+<script>
+  for (const row of document.querySelectorAll<HTMLElement>('[data-bom-row]')) {
+    const parts = Array.from(row.querySelectorAll<HTMLButtonElement>('.part'));
+    const refs = Array.from(row.querySelectorAll<HTMLElement>('[data-ref]'));
+    const items = Array.from(row.querySelectorAll<HTMLElement>('.trace__item'));
+    let pinned: HTMLButtonElement | null = null;
+
+    const show = (part: HTMLButtonElement | null) => {
+      const key = part?.dataset.part ?? '';
+      const lit = part?.dataset.refs?.split(',').filter(Boolean) ?? [];
+      for (const item of items) item.hidden = item.dataset.for !== key;
+      for (const ref of refs) ref.classList.toggle('is-lit', lit.includes(ref.dataset.ref ?? ''));
+      for (const p of parts) p.classList.toggle('is-preview', p === part && p !== pinned);
+    };
+
+    for (const part of parts) {
+      part.addEventListener('pointerenter', () => show(part));
+      part.addEventListener('pointerleave', () => show(pinned));
+      part.addEventListener('focus', () => show(part));
+      part.addEventListener('blur', () => show(pinned));
+      part.addEventListener('click', () => {
+        pinned = pinned === part ? null : part;
+        for (const p of parts) p.setAttribute('aria-pressed', String(p === pinned));
+        show(pinned ?? part);
+      });
+    }
+  }
+</script>
