@@ -1,0 +1,219 @@
+---
+import Icon from '../components/Icon.astro';
+import Base from '../layouts/Base.astro';
+import { profile, sheets } from '../data/site';
+
+/* a drafting revision cloud: clockwise scallops around a rectangle */
+const L = 40; // chord of each scallop
+const R = 26; // scallop radius
+const W = 560;
+const H = 240;
+const x0 = 20;
+const y0 = 20;
+const run = (n: number, dx: number, dy: number) => Array.from({ length: n }, () => `a${R} ${R} 0 0 1 ${dx} ${dy}`).join('');
+const cloud = `M${x0} ${y0}${run(W / L, L, 0)}${run(H / L, 0, L)}${run(W / L, -L, 0)}${run(H / L, 0, -L)}z`;
+const of = String(sheets.length).padStart(2, '0');
+---
+
+<Base title={`Sheet not found · ${profile.name}`} description="This drawing is not in the set." noindex>
+  <header class="nf-bar">
+    <div class="wrap nf-bar__in">
+      <a class="nf-brand" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" class="t"></rect>
+          <g fill="none" stroke-width="2.6" class="i">
+            <path d="M4.5 7.5H13L4.5 20.5H13"></path>
+            <path d="M17 7.5h3.5a6.5 6.5 0 0 1 0 13H17z"></path>
+          </g>
+          <path d="M4.5 25.5h23M4.5 23.5v4M27.5 23.5v4" fill="none" stroke-width="1.8" class="d"></path>
+        </svg>
+        {profile.name}
+      </a>
+      <span class="label">Rev {profile.revision}</span>
+    </div>
+  </header>
+
+  <main id="main" class="nf wrap">
+    <div class="nf__head label" aria-hidden="true">
+      <span class="nf__no">Sheet ??<span>/{of}</span></span>
+      <span class="nf__rule"></span>
+      <span>Err 404</span>
+    </div>
+
+    <div class="nf__grid">
+      <div class="nf__text">
+        <h1 class="nf__title">Sheet not<br />found.</h1>
+        <p class="lede">
+          This drawing was never issued, or it was superseded in a later revision. Everything that exists is in the set.
+        </p>
+        <div class="nf__cta">
+          <a class="btn btn--primary" href="/" data-nudge="right">Back to the cover <Icon name="arrow-right" /></a>
+          <a class="btn" href="/#work" data-nudge="right">See the work <Icon name="arrow-right" /></a>
+        </div>
+      </div>
+
+      <svg class="nf__fig" viewBox="0 0 640 330" role="img" aria-label="A revision cloud around the number 404">
+        <path d={cloud} class="nf__cloud" pathLength="1"></path>
+        <text x="300" y="168" class="nf__code" text-anchor="middle">404</text>
+        <text x="300" y="214" class="nf__sub" text-anchor="middle">SHEET MISSING FROM SET</text>
+        <g class="nf__delta" transform="translate(586 286)">
+          <path d="M0 -24L21 12H-21z"></path>
+          <text y="7" text-anchor="middle">4</text>
+        </g>
+      </svg>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf-bar {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nf-bar__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--bar-h);
+  }
+
+  .nf-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-stretch: 112%;
+    text-decoration: none;
+  }
+
+  .nf-brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .nf-brand .t {
+    fill: var(--ink);
+  }
+  .nf-brand .i {
+    stroke: var(--paper);
+  }
+  .nf-brand .d {
+    stroke: var(--signal);
+  }
+
+  .nf {
+    padding-block: clamp(32px, 5vw, 56px) clamp(64px, 8vw, 120px);
+  }
+
+  .nf__head {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: clamp(36px, 6vw, 72px);
+    line-height: 1;
+  }
+
+  .nf__no {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .nf__no span {
+    color: var(--ink-3);
+  }
+
+  .nf__rule {
+    flex: 1;
+    height: 9px;
+    background:
+      repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 40px) left bottom / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 8px) left bottom / 100% 5px no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 100% 1px no-repeat;
+  }
+
+  .nf__grid {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (min-width: 980px) {
+    .nf__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .nf__title {
+    font-size: clamp(3rem, 1.4rem + 7vw, 7rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+    text-transform: uppercase;
+  }
+
+  .nf__text .lede {
+    margin-top: 28px;
+  }
+
+  .nf__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .nf__fig {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .nf__cloud {
+    fill: var(--signal-wash);
+    stroke: var(--signal);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf__cloud {
+      animation: draw 1.6s var(--ease-in-out) both 0.2s;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  .nf__code {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 132px;
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -6px;
+  }
+
+  .nf__sub {
+    fill: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+  }
+
+  .nf__delta path {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+
+  .nf__delta text {
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+  }
+</style>
