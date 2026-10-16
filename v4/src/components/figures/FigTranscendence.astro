@@ -1,0 +1,214 @@
+---
+/**
+ * FIG. D-1: a UML-style sequence diagram of sign-in and the live connection.
+ * Calls are solid, returns dashed. Built from a grid so it reflows on phones.
+ */
+const lifelines = ['Browser', 'Backend', 'OAuth 2.0 provider'];
+
+interface Msg {
+  from: number;
+  to: number;
+  label: string;
+  ret?: boolean;
+  both?: boolean;
+  part: 'auth' | 'live';
+}
+
+const msgs: Msg[] = [
+  { from: 1, to: 3, label: 'authorize', part: 'auth' },
+  { from: 3, to: 1, label: 'redirect · ?code=…', ret: true, part: 'auth' },
+  { from: 1, to: 2, label: 'callback · code', part: 'auth' },
+  { from: 2, to: 3, label: 'code → access token', part: 'auth' },
+  { from: 3, to: 2, label: 'token · profile', ret: true, part: 'auth' },
+  { from: 2, to: 1, label: '2FA challenge', ret: true, part: 'auth' },
+  { from: 1, to: 2, label: 'one-time code', part: 'auth' },
+  { from: 2, to: 1, label: 'session issued', ret: true, part: 'auth' },
+  { from: 1, to: 2, label: 'socket · chat + presence', both: true, part: 'live' },
+];
+---
+
+<div class="seq" style={`--n:${lifelines.length}`}>
+  <ol class="seq__heads" role="list" aria-hidden="true">
+    {lifelines.map((l) => <li>{l}</li>)}
+  </ol>
+
+  <ol class="seq__msgs" role="list" aria-label="Sign-in sequence">
+    {
+      msgs.map((m, i) => {
+        const a = Math.min(m.from, m.to);
+        const b = Math.max(m.from, m.to);
+        const dir = m.both ? 'both' : m.to > m.from ? 'right' : 'left';
+        return (
+          <li
+            class:list={['seq__msg', { 'seq__msg--ret': m.ret, 'seq__msg--live': m.both }]}
+            data-part={m.part}
+            data-dir={dir}
+            data-reveal
+            style={`--a:${a}; --b:${b}; --d:${i}`}
+          >
+            <span class="visually-hidden">
+              {i + 1}. {lifelines[m.from - 1]} {m.both ? 'and' : 'to'} {lifelines[m.to - 1]}:
+            </span>
+            <span class="seq__label mono">
+              <span class="seq__text">
+                <span class="seq__n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                {m.label}
+              </span>
+            </span>
+            <span class="seq__arrow" aria-hidden="true" />
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>
+
+<style>
+  .seq {
+    --col: calc(100% / var(--n));
+    max-width: 880px;
+    margin-inline: auto;
+  }
+
+  .seq__heads {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seq__heads li {
+    justify-self: center;
+    max-width: calc(100% - 8px);
+    padding: 8px 12px;
+    border: 1px solid var(--ink);
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: clamp(0.62rem, 0.55rem + 0.3vw, 0.74rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .seq__msgs {
+    position: relative;
+    margin: 0;
+    padding: 10px 0 18px;
+    list-style: none;
+    /* dashed lifelines under each head */
+    background:
+      repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px) calc(var(--col) * 0.5) 0 / 1px 100%
+        no-repeat,
+      repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px) calc(var(--col) * 1.5) 0 / 1px 100%
+        no-repeat,
+      repeating-linear-gradient(var(--line-strong) 0 4px, transparent 4px 8px) calc(var(--col) * 2.5) 0 / 1px 100%
+        no-repeat;
+  }
+
+  .seq__msg {
+    position: relative;
+    height: 52px;
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease);
+  }
+
+  .seq__label {
+    position: absolute;
+    left: calc((var(--a) - 0.5) * var(--col));
+    width: calc((var(--b) - var(--a)) * var(--col));
+    bottom: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 6px;
+    padding-inline: 8px;
+    font-size: clamp(0.64rem, 0.58rem + 0.25vw, 0.76rem);
+    line-height: 1.25;
+    text-align: center;
+    color: var(--ink-2);
+  }
+
+  /* the label breaks the lifelines behind it, as on a drawing */
+  .seq__text {
+    padding: 1px 6px;
+    background: var(--surface);
+  }
+
+  .seq__n {
+    color: var(--ink-3);
+    margin-right: 4px;
+  }
+
+  .seq__arrow {
+    position: absolute;
+    left: calc((var(--a) - 0.5) * var(--col));
+    width: calc((var(--b) - var(--a)) * var(--col));
+    bottom: 12px;
+    height: 1px;
+    background: var(--ink);
+    transition: background-color 0.25s;
+  }
+
+  .seq__msg--ret .seq__arrow {
+    background: repeating-linear-gradient(90deg, var(--ink-2) 0 5px, transparent 5px 9px);
+  }
+
+  .seq__arrow::before,
+  .seq__arrow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid var(--ink);
+    border-right: 1px solid var(--ink);
+  }
+
+  .seq__arrow::after {
+    right: 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .seq__arrow::before {
+    left: 0;
+    transform: translateY(-50%) rotate(-135deg);
+  }
+
+  [data-dir='right'] .seq__arrow::before,
+  [data-dir='left'] .seq__arrow::after {
+    display: none;
+  }
+
+  .seq__msg--live .seq__arrow {
+    height: 3px;
+    bottom: 11px;
+    background: var(--signal);
+  }
+
+  .seq__msg--live .seq__arrow::before,
+  .seq__msg--live .seq__arrow::after {
+    border-color: var(--signal);
+  }
+
+  .seq__msg--live .seq__label {
+    color: var(--signal-ink);
+    font-weight: 600;
+  }
+
+  .seq__msg.is-lit .seq__arrow {
+    background: var(--signal);
+  }
+
+  .seq__msg--ret.is-lit .seq__arrow {
+    background: repeating-linear-gradient(90deg, var(--signal) 0 5px, transparent 5px 9px);
+  }
+
+  .seq__msg.is-lit .seq__label {
+    color: var(--ink);
+  }
+</style>
