@@ -1,0 +1,118 @@
+---
+import ProjectDetail from './ProjectDetail.astro';
+import SheetHeader from './SheetHeader.astro';
+import Systems from './Systems.astro';
+import FigTranscendence from './figures/FigTranscendence.astro';
+import { projects, sheet } from '../data/site';
+
+const s = sheet('core');
+---
+
+<section
+  id="core"
+  class="sheet core"
+  aria-labelledby="core-title"
+  data-sheet-no={s.no}
+  data-sheet-title={s.title}
+  data-sheet-layer={s.layer}
+>
+  <div class="wrap">
+    <SheetHeader id="core" />
+    <header class="core__head">
+      <h2 id="core-title" class="sheet-title" data-reveal>The core.</h2>
+      <p class="lede" data-reveal style="--d:1">
+        1337 is the 42 Network's school in Morocco: peer-to-peer and project-based, with no lectures and no teachers.
+        You learn by building things that have to work, then defending them in front of your peers.
+      </p>
+    </header>
+
+    <ProjectDetail project={projects.D} figure={{ title: 'Sign-in and the live connection', note: 'Sequence · simplified' }}>
+      <FigTranscendence />
+    </ProjectDetail>
+
+    <div class="core__systems" id="systems">
+      <div class="core__systems-head">
+        <span class="callout-sm" aria-hidden="true">E</span>
+        <div>
+          <p class="label">Detail E · C / C++ · Unix systems</p>
+          <h3 class="core__systems-title">Closest to the metal.</h3>
+        </div>
+        <p class="core__systems-lede">
+          The projects that taught me memory, processes and concurrency. Each card runs a small working model of the
+          real thing.
+        </p>
+      </div>
+      <Systems />
+    </div>
+  </div>
+</section>
+
+<style>
+  .core__head {
+    display: grid;
+    gap: 20px 48px;
+    margin-bottom: clamp(36px, 5vw, 64px);
+  }
+
+  @media (min-width: 960px) {
+    .core__head {
+      grid-template-columns: 1.1fr 1fr;
+      align-items: end;
+    }
+  }
+
+  .core__systems {
+    padding-top: clamp(56px, 7vw, 96px);
+    border-top: 1px solid var(--line-strong);
+    scroll-margin-top: var(--bar-h);
+  }
+
+  .core__systems-head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 16px 24px;
+    margin-bottom: clamp(24px, 3vw, 36px);
+  }
+
+  @media (min-width: 960px) {
+    .core__systems-head {
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .callout-sm {
+    display: grid;
+    place-items: center;
+    width: clamp(52px, 6vw, 72px);
+    aspect-ratio: 1;
+    margin-bottom: 0.2em;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);
+    font-weight: 600;
+  }
+
+  .core__systems-title {
+    margin-top: 10px;
+    font-size: clamp(2rem, 1.3rem + 3vw, 3.75rem);
+    font-weight: 780;
+    font-stretch: 120%;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .core__systems-lede {
+    grid-column: 1 / -1;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 960px) {
+    .core__systems-lede {
+      grid-column: auto;
+    }
+  }
+</style>
