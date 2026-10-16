@@ -1,0 +1,387 @@
+---
+import Icon from './Icon.astro';
+import SheetHeader from './SheetHeader.astro';
+import { links, ports, sheet } from '../data/site';
+
+const s = sheet('contact');
+
+const handshake = [
+  { dir: '>', flag: 'SYN', path: 'you → zakaria', meta: 'seq=0' },
+  { dir: '<', flag: 'SYN-ACK', path: 'zakaria → you', meta: 'seq=0 ack=1' },
+  { dir: '>', flag: 'ACK', path: 'you → zakaria', meta: 'ack=1' },
+];
+---
+
+<section
+  id="contact"
+  class="sheet contact"
+  aria-labelledby="contact-title"
+  data-sheet-no={s.no}
+  data-sheet-title={s.title}
+  data-sheet-layer={s.layer}
+>
+  <div class="wrap">
+    <SheetHeader id="contact" />
+
+    <h2 id="contact-title" class="contact__title" data-reveal>
+      Open a<br /><span>connection.</span>
+    </h2>
+
+    <div class="contact__grid">
+      <div class="contact__left">
+        <p class="lede" data-reveal>Have a role, a project or a hard systems problem? Send the first packet.</p>
+
+        <div class="hs" data-hs aria-hidden="true">
+          {
+            handshake.map((h, i) => (
+              <p class="hs__row mono" style={`--i:${i}`}>
+                <span class="hs__dir">{h.dir}</span>
+                <b class="hs__flag">{h.flag}</b>
+                <span class="hs__path">{h.path}</span>
+                <span class="hs__meta">{h.meta}</span>
+              </p>
+            ))
+          }
+          <p class="hs__state mono">
+            <span class="hs__dot"></span> ESTABLISHED
+          </p>
+        </div>
+
+        <div class="mail" data-reveal>
+          <a class="mail__addr" href={`mailto:${links.email}`}>{links.email}</a>
+          <div class="mail__actions">
+            <button class="btn btn--primary" type="button" data-copy={links.email}>
+              <Icon name="copy" size={14} />
+              <span data-copy-label>Copy address</span>
+            </button>
+            <a class="btn" href={`mailto:${links.email}`} data-nudge="up-right">
+              Write an email <Icon name="arrow-up-right" size={14} />
+            </a>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+        </div>
+      </div>
+
+      <div class="ports" data-reveal style="--d:1">
+        <p class="label ports__cap">Open ports · {ports.length} listening</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Port</th>
+              <th scope="col">Service</th>
+              <th scope="col">Endpoint</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ports.map((p) => (
+                <tr>
+                  <td class="ports__port mono">
+                    {p.port}
+                    <span>/{p.proto}</span>
+                  </td>
+                  <th scope="row" class="ports__svc">
+                    {p.service}
+                  </th>
+                  <td class="ports__end">
+                    <a
+                      href={p.href}
+                      rel={p.service === 'GitHub' || p.service === 'LinkedIn' ? 'me' : undefined}
+                      download={'download' in p ? true : undefined}
+                    >
+                      <span>{p.label}</span>
+                      <Icon name={'download' in p ? 'download' : p.service === 'Email' ? 'mail' : 'arrow-up-right'} size={15} />
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* "CONNECTION." is ~8.5em wide in expanded caps; size it to the content box */
+  .contact__title {
+    font-size: min(8.6rem, calc((min(100vw, var(--maxw)) - 2 * var(--gutter)) / 8.9));
+    font-weight: 800;
+    font-stretch: 125%;
+    letter-spacing: -0.05em;
+    line-height: 0.86;
+    text-transform: uppercase;
+  }
+
+  .contact__title span {
+    color: var(--signal-ink);
+  }
+
+  .contact__grid {
+    display: grid;
+    gap: clamp(40px, 6vw, 72px);
+    margin-top: clamp(36px, 5vw, 64px);
+  }
+
+  @media (min-width: 1000px) {
+    .contact__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .contact__left {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+  }
+
+  /* ---------- handshake ---------- */
+
+  .hs {
+    display: grid;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    font-size: 0.8rem;
+  }
+
+  .hs__row {
+    display: grid;
+    grid-template-columns: 1.4ch 9ch 1fr auto;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .hs__dir {
+    color: var(--ink-3);
+  }
+
+  .hs__flag {
+    color: var(--ink);
+  }
+
+  .hs__path {
+    color: var(--ink-2);
+  }
+
+  .hs__meta {
+    color: var(--dim);
+  }
+
+  .hs__state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-strong);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--signal-ink);
+  }
+
+  .hs__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.reveal-ready) .hs:not(.is-in) .hs__row,
+    :global(.reveal-ready) .hs:not(.is-in) .hs__state {
+      opacity: 0;
+    }
+
+    .hs.is-in .hs__row {
+      animation: hs-in 0.45s var(--ease) backwards;
+      animation-delay: calc(0.2s + var(--i) * 0.45s);
+    }
+
+    .hs.is-in .hs__state {
+      animation: hs-in 0.45s var(--ease) backwards 1.65s;
+    }
+  }
+
+  @keyframes hs-in {
+    from {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+  }
+
+  /* ---------- email ---------- */
+
+  .mail {
+    display: grid;
+    gap: 16px;
+  }
+
+  .mail__addr {
+    font-size: clamp(1.35rem, 0.9rem + 2vw, 2.25rem);
+    font-weight: 650;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--signal), var(--signal)) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.4s var(--ease);
+    justify-self: start;
+  }
+
+  .mail__addr:hover {
+    background-size: 100% 2px;
+  }
+
+  .mail__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* ---------- ports ---------- */
+
+  .ports__cap {
+    margin-bottom: 12px;
+  }
+
+  .ports table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--ink);
+  }
+
+  .ports thead th {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .ports tbody tr {
+    border-bottom: 1px solid var(--line-strong);
+    transition: background-color 0.2s;
+  }
+
+  .ports tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .ports td,
+  .ports tbody th {
+    padding: 16px 12px 16px 0;
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .ports__port {
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .ports__port span {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+
+  .ports__svc {
+    font-weight: 600;
+  }
+
+  .ports__end a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+
+  .ports__end a :global(svg) {
+    flex: none;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .ports__end a:hover {
+    color: var(--signal-ink);
+  }
+
+  .ports__end a:hover :global(svg) {
+    transform: translate(2px, -2px);
+  }
+
+  /* phones: each port becomes a two-line block so endpoints never break mid-word */
+  @media (max-width: 559px) {
+    .ports thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .ports tbody tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 4px 14px;
+      padding: 14px 0;
+    }
+
+    .ports td,
+    .ports tbody th {
+      padding: 0;
+    }
+
+    .ports__end {
+      grid-column: 1 / -1;
+    }
+
+    .ports__end a {
+      overflow-wrap: normal;
+    }
+  }
+</style>
+
+<script>
+  const hs = document.querySelector<HTMLElement>('[data-hs]');
+  if (hs) {
+    new IntersectionObserver(
+      ([entry], io) => {
+        if (!entry.isIntersecting) return;
+        hs.classList.add('is-in');
+        io.disconnect();
+      },
+      { threshold: 0.5 },
+    ).observe(hs);
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+    const status = btn.closest('.mail')?.querySelector<HTMLElement>('[data-copy-status]');
+    let timer = 0;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (label) label.textContent = 'Copied · ACK';
+        if (status) status.textContent = 'Email address copied to the clipboard.';
+      } catch {
+        if (label) label.textContent = 'Press Ctrl+C';
+        window.getSelection()?.selectAllChildren(btn.closest('.mail')?.querySelector('.mail__addr') ?? btn);
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => label && (label.textContent = 'Copy address'), 2400);
+    });
+  }
+</script>
