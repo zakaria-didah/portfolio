@@ -549,8 +549,9 @@ const riseTo = iso(W, W, stackTop);
       animation: fade 0.6s backwards 1.9s;
     }
 
+    /* a few climbs on load, then rest: no motion that runs forever (WCAG 2.2.2) */
     :global(.js) .iso__rise {
-      animation: rise 3.6s var(--ease-in-out) 2.6s infinite;
+      animation: rise 3.6s var(--ease-in-out) 2.6s 4;
     }
 
     @keyframes draw {
