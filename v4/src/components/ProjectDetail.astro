@@ -346,17 +346,12 @@ const host = (url: string) => new URL(url).host;
 </style>
 
 <script>
-  /* pause / resume for animated figures (WCAG 2.2.2); figures listen for figure:pause */
+  import { isPaused, setPaused } from '../scripts/figure';
+
+  /* pause / resume for animated figures (WCAG 2.2.2) */
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-fig-pause]')) {
     const figure = btn.closest<HTMLElement>('figure');
-    const label = btn.querySelector('span');
-    btn.addEventListener('click', () => {
-      const paused = btn.getAttribute('aria-pressed') !== 'true';
-      btn.setAttribute('aria-pressed', String(paused));
-      if (label) label.textContent = paused ? 'Play' : 'Pause';
-      figure?.toggleAttribute('data-paused', paused);
-      figure?.dispatchEvent(new CustomEvent('figure:pause', { detail: paused }));
-    });
+    btn.addEventListener('click', () => setPaused(figure, !isPaused(figure)));
   }
 
   for (const detail of document.querySelectorAll<HTMLElement>('[data-detail]')) {
