@@ -95,6 +95,8 @@ export interface Layer {
   code: string;
   name: string;
   blurb: string;
+  /** Short line shown on the cover drawing. */
+  headline?: string;
   parts: Part[];
 }
 
@@ -104,6 +106,7 @@ export const layers: Layer[] = [
     code: 'L5',
     name: 'Interface',
     blurb: 'What people touch',
+    headline: 'TypeScript · React · Svelte',
     parts: [
       { name: 'TypeScript', refs: ['B'] },
       { name: 'React 18', refs: ['B'] },
@@ -116,6 +119,7 @@ export const layers: Layer[] = [
     code: 'L4',
     name: 'Data & AI',
     blurb: 'What the system knows',
+    headline: 'Python · LLM agents · SQL',
     parts: [
       { name: 'Python', refs: ['A'] },
       { name: 'LLM agents', refs: ['A'] },
@@ -130,6 +134,7 @@ export const layers: Layer[] = [
     code: 'L3',
     name: 'Services',
     blurb: 'Where the logic lives',
+    headline: 'NestJS · FastAPI · REST',
     parts: [
       { name: 'REST APIs', refs: ['A', 'B'] },
       { name: 'NestJS', refs: ['B'] },
@@ -142,6 +147,7 @@ export const layers: Layer[] = [
     code: 'L2',
     name: 'Network',
     blurb: 'How the bytes move',
+    headline: 'Go · WebSockets · Socket.io',
     parts: [
       { name: 'Go', refs: ['C'] },
       { name: 'WebSockets', refs: ['C'] },
@@ -155,6 +161,7 @@ export const layers: Layer[] = [
     code: 'L1',
     name: 'Systems',
     blurb: 'Closest to the metal',
+    headline: 'C · C++98 · Linux / POSIX',
     parts: [
       { name: 'C', refs: ['E'] },
       { name: 'C++98', refs: ['E'] },
