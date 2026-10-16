@@ -1,6 +1,7 @@
 ---
 import ProjectDetail from './ProjectDetail.astro';
 import SheetHeader from './SheetHeader.astro';
+import FigExatorrent from './figures/FigExatorrent.astro';
 import FigMediFlow from './figures/FigMediFlow.astro';
 import FigRegWatch from './figures/FigRegWatch.astro';
 import { projects, sheet } from '../data/site';
@@ -37,6 +38,13 @@ const s = sheet('work');
       figure={{ title: 'Consultation in, structured note out', note: 'Illustrative · no patient data', animated: true }}
     >
       <FigMediFlow />
+    </ProjectDetail>
+
+    <ProjectDetail
+      project={projects.C}
+      figure={{ title: 'Piece picker, stock vs. patched', note: 'Simulation · interactive', animated: true }}
+    >
+      <FigExatorrent />
     </ProjectDetail>
   </div>
 </section>

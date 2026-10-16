@@ -1,0 +1,898 @@
+---
+/**
+ * FIG. C-1: an interactive piece-picker simulation. Stock rarest-first versus the
+ * sequential prioritisation I added to Exatorrent, on the same seeded swarm.
+ */
+import Icon from '../Icon.astro';
+import { PIECES, PIECE_BYTES, TOTAL_BYTES, clock } from '../../scripts/piece-sim';
+
+const marks = [0, 16, 32, 48, 64];
+---
+
+<div class="pm" data-pm data-mode="patched">
+  <div class="pm__top">
+    <div class="pm__modes" role="group" aria-label="Piece picker" data-part="picker">
+      <button type="button" class="pm__mode" data-mode="stock" aria-pressed="false">
+        <span class="label">Stock</span>
+        <b>Rarest-first</b>
+      </button>
+      <button type="button" class="pm__mode" data-mode="patched" aria-pressed="true">
+        <span class="label">Patched</span>
+        <b>Sequential</b>
+      </button>
+    </div>
+    <p class="pm__file mono">
+      movie.mkv · {PIECES} pieces × {PIECE_BYTES / 1024 / 1024} MiB · 4 download slots
+    </p>
+    <button type="button" class="btn btn--small pm__restart" data-pm-restart>
+      <Icon name="restart" size={14} /> Restart
+    </button>
+  </div>
+
+  <div class="pm__track" data-pm-track data-part="picker">
+    <div class="pm__scale mono" aria-hidden="true">
+      {marks.map((m) => <span style={`--at:${m / PIECES}`}>{clock(m)}</span>)}
+    </div>
+    <div class="pm__bar" data-pm-bar aria-hidden="true">
+      {Array.from({ length: PIECES }, () => <i class="pm__cell" />)}
+    </div>
+    <div class="pm__played" aria-hidden="true"><span></span></div>
+    <div class="pm__head" aria-hidden="true"><span class="pm__head-time mono" data-pm-headtime>00:00</span></div>
+    <label class="visually-hidden" for="pm-seek">Seek the video, by piece</label>
+    <input id="pm-seek" class="pm__seek visually-hidden" type="range" min="0" max={PIECES - 1} step="1" value="0" data-pm-seek />
+  </div>
+
+  <div class="pm__legend" aria-hidden="true">
+    <span><i class="sw sw--have"></i>Verified</span>
+    <span><i class="sw sw--busy"></i>Downloading</span>
+    <span class="pm__legend-next"><i class="sw sw--next"></i>Next up</span>
+    <span><i class="sw"></i>Missing</span>
+    <span class="pm__hint">Click or drag the bar to seek</span>
+  </div>
+
+  <div class="pm__grid">
+    <div class="pm__readout">
+      <dl class="pm__stats">
+        <div class="pm__stat pm__stat--state">
+          <dt>Player</dt>
+          <dd data-pm-state>Buffering</dd>
+        </div>
+        <div class="pm__stat">
+          <dt>Time</dt>
+          <dd data-pm-time>00:00</dd>
+        </div>
+        <div class="pm__stat">
+          <dt>First frame</dt>
+          <dd data-pm-ttff>—</dd>
+        </div>
+        <div class="pm__stat">
+          <dt>Stalls</dt>
+          <dd data-pm-stalls>0</dd>
+        </div>
+        <div class="pm__stat">
+          <dt>Buffered ahead</dt>
+          <dd data-pm-buffer>0</dd>
+        </div>
+      </dl>
+
+      <div class="pm__log">
+        <p class="label">Run log · same swarm, same seed</p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Picker</th>
+              <th scope="col">First frame</th>
+              <th scope="col">Stalls</th>
+              <th scope="col">Frozen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-log="stock">
+              <th scope="row">Stock · rarest-first</th>
+              <td data-k="ttff">—</td>
+              <td data-k="stalls">—</td>
+              <td data-k="frozen">—</td>
+            </tr>
+            <tr data-log="patched">
+              <th scope="row">Patched · sequential</th>
+              <td data-k="ttff">—</td>
+              <td data-k="stalls">—</td>
+              <td data-k="frozen">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pm__http" data-part="range">
+      <p class="label">Byte-range handler · what the player sees</p>
+      <pre class="pm__wire mono"><span class="pm__out">&gt; GET /stream/movie.mkv HTTP/1.1</span>
+<span class="pm__out">&gt; Range: <b data-pm-range>bytes=0-</b></span>
+<span class="pm__in" data-pm-status>&lt; holding: waiting for piece 0</span>
+<span class="pm__in" data-pm-crange>&lt; Content-Range: bytes 0-{TOTAL_BYTES - 1}/{TOTAL_BYTES}</span></pre>
+      <p class="pm__note">
+        Incomplete files are served as soon as the requested bytes exist; the response holds only while the piece under the
+        playhead is still in flight.
+      </p>
+    </div>
+  </div>
+
+  <div class="pm__ship" data-part="ship">
+    <p class="label">Ship · multi-stage Dockerfiles</p>
+    <ol class="pm__steps" role="list">
+      <li><span class="mono">stage 1</span><b>go build</b></li>
+      <li><span class="mono">stage 2</span><b>svelte build</b></li>
+      <li><span class="mono">final</span><b>slim runtime image</b></li>
+      <li class="pm__targets"><span class="mono">deploy</span><b>AWS EC2 · Oracle Cloud</b></li>
+    </ol>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-pm-live></p>
+</div>
+
+<style>
+  .pm {
+    display: grid;
+    gap: 18px;
+  }
+
+  /* ---------- controls ---------- */
+
+  .pm__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+
+  .pm__modes {
+    display: inline-flex;
+    border: 1px solid var(--ink);
+  }
+
+  .pm__mode {
+    display: grid;
+    gap: 1px;
+    padding: 8px 14px;
+    text-align: left;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .pm__mode + .pm__mode {
+    border-left: 1px solid var(--ink);
+  }
+
+  .pm__mode b {
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  .pm__mode:hover {
+    background: var(--surface-2);
+  }
+
+  .pm__mode[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .pm__mode[aria-pressed='true'] .label {
+    color: color-mix(in srgb, var(--paper) 70%, transparent);
+  }
+
+  .pm__mode[data-mode='patched'][aria-pressed='true'] .label {
+    color: var(--signal);
+  }
+
+  .pm__file {
+    flex: 1;
+    min-width: 200px;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  /* ---------- the piece bar ---------- */
+
+  .pm__track {
+    --pos: 0;
+    position: relative;
+    padding: 26px 0 12px;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .pm__track:has(.pm__seek:focus-visible) {
+    outline: 2px solid var(--signal);
+    outline-offset: 6px;
+  }
+
+  .pm__scale {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 18px;
+    font-size: 0.66rem;
+    color: var(--ink-3);
+  }
+
+  .pm__scale span {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    transform: translateX(-50%);
+  }
+
+  .pm__scale span:first-child {
+    transform: none;
+  }
+
+  .pm__scale span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .pm__bar {
+    display: grid;
+    grid-template-columns: repeat(64, minmax(0, 1fr));
+    gap: 1px;
+    height: 64px;
+  }
+
+  @media (min-width: 700px) {
+    .pm__bar {
+      gap: 2px;
+    }
+  }
+
+  .pm__cell {
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    transition:
+      background-color 0.25s,
+      border-color 0.25s,
+      opacity 0.25s;
+  }
+
+  .pm__cell.is-have {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  .pm__cell.is-played {
+    opacity: 0.4;
+  }
+
+  .pm__cell.is-busy {
+    border-color: var(--signal);
+    background: repeating-linear-gradient(-45deg, var(--signal) 0 2px, transparent 2px 5px);
+    background-size: 14px 14px;
+    animation: busy 0.8s linear infinite;
+  }
+
+  .pm__cell.is-next {
+    border-color: var(--signal);
+    border-style: dashed;
+  }
+
+  @keyframes busy {
+    to {
+      background-position: 14px 0;
+    }
+  }
+
+  .pm__played {
+    height: 3px;
+    margin-top: 8px;
+    background: var(--line);
+  }
+
+  .pm__played span {
+    display: block;
+    height: 100%;
+    background: var(--signal);
+    transform: scaleX(var(--pos));
+    transform-origin: left;
+  }
+
+  .pm__head {
+    position: absolute;
+    top: 20px;
+    bottom: 4px;
+    left: calc(var(--pos) * 100%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--signal);
+    pointer-events: none;
+  }
+
+  .pm__head::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    border: 6px solid transparent;
+    border-top-color: var(--signal);
+    transform: translateX(-50%);
+  }
+
+  .pm__head-time {
+    position: absolute;
+    top: -22px;
+    left: 8px;
+    padding: 1px 5px;
+    background: var(--signal-strong);
+    color: var(--on-signal);
+    font-size: 0.66rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pm__track[data-flip] .pm__head-time {
+    left: auto;
+    right: 8px;
+  }
+
+  /* ---------- legend ---------- */
+
+  .pm__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-3);
+  }
+
+  .pm__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sw {
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+  }
+
+  .sw--have {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  .sw--busy {
+    border-color: var(--signal);
+    background: repeating-linear-gradient(-45deg, var(--signal) 0 2px, transparent 2px 4px);
+  }
+
+  .sw--next {
+    border: 1px dashed var(--signal);
+  }
+
+  .pm[data-mode='stock'] .pm__legend-next {
+    display: none;
+  }
+
+  .pm__hint {
+    margin-left: auto;
+  }
+
+  /* ---------- readout ---------- */
+
+  .pm__grid {
+    display: grid;
+    gap: 18px;
+    margin-top: 6px;
+  }
+
+  @media (min-width: 980px) {
+    .pm__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+  }
+
+  .pm__readout {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+
+  .pm__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--ink);
+    background: var(--line-strong);
+  }
+
+  @media (min-width: 560px) {
+    .pm__stats {
+      grid-template-columns: 1.3fr repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .pm__stat {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+  }
+
+  .pm__stat--state {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 560px) {
+    .pm__stat--state {
+      grid-column: auto;
+    }
+  }
+
+  .pm__stat dt {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .pm__stat dd {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  [data-pm-state] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  [data-pm-state]::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    background: var(--ink-3);
+  }
+
+  .pm[data-state='playing'] [data-pm-state]::before {
+    background: var(--ink);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .pm[data-state='buffering'] [data-pm-state] {
+    color: var(--signal-ink);
+  }
+
+  .pm[data-state='buffering'] [data-pm-state]::before {
+    border-radius: 50%;
+    background: var(--signal);
+    animation: blink 0.9s steps(2, jump-none) infinite;
+  }
+
+  .pm[data-state='complete'] [data-pm-state]::before {
+    background: var(--signal);
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* run log */
+
+  .pm__log {
+    display: grid;
+    gap: 8px;
+  }
+
+  .pm__log table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .pm__log th,
+  .pm__log td {
+    padding: 7px 8px 7px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .pm__log thead th {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .pm__log td {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pm__log td.is-best {
+    color: var(--signal-ink);
+    font-weight: 700;
+  }
+
+  .pm__log tr.is-running th::after {
+    content: ' · running';
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--signal-ink);
+  }
+
+  /* ---------- http ---------- */
+
+  .pm__http {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--ink);
+    background: var(--surface-2);
+    transition:
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+
+  .pm__wire {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .pm__out {
+    color: var(--ink-2);
+  }
+
+  .pm__out b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .pm__in {
+    color: var(--dim);
+  }
+
+  .pm__in.is-waiting {
+    color: var(--signal-ink);
+  }
+
+  .pm__in.is-hidden {
+    visibility: hidden;
+  }
+
+  .pm__note {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+
+  /* ---------- ship ---------- */
+
+  .pm__ship {
+    display: grid;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line-strong);
+    transition: border-color 0.25s;
+  }
+
+  .pm__steps {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 760px) {
+    .pm__steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 28px;
+    }
+  }
+
+  .pm__steps li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    transition: border-color 0.25s;
+  }
+
+  .pm__steps .mono {
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .pm__steps b {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  @media (min-width: 760px) {
+    .pm__steps li + li::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -24px;
+      width: 20px;
+      height: 1px;
+      background: var(--ink-3);
+    }
+    .pm__steps li + li::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: -10px;
+      width: 6px;
+      height: 6px;
+      border-top: 1px solid var(--ink-3);
+      border-right: 1px solid var(--ink-3);
+      transform: translateY(-50%) rotate(45deg);
+    }
+  }
+
+  .pm__targets {
+    border-color: var(--ink) !important;
+  }
+
+  /* ---------- lit by a note ---------- */
+
+  .pm__modes.is-lit,
+  .pm__http.is-lit,
+  .pm__ship.is-lit .pm__steps li {
+    border-color: var(--signal);
+  }
+
+  .pm__track.is-lit .pm__bar {
+    outline: 1px solid var(--signal);
+    outline-offset: 4px;
+  }
+
+  .pm__http.is-lit {
+    background: color-mix(in srgb, var(--signal) 6%, var(--surface-2));
+  }
+</style>
+
+<script>
+  import { isPaused, setPaused } from '../../scripts/figure';
+  import { PIECES, PIECE_BYTES, TOTAL_BYTES, PieceSim, clock, type Mode, type Playback } from '../../scripts/piece-sim';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fmt = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pm]')) {
+    const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
+    const cells = Array.from(root.querySelectorAll<HTMLElement>('.pm__cell'));
+    const modes = Array.from(root.querySelectorAll<HTMLButtonElement>('.pm__mode'));
+    const track = $('[data-pm-track]');
+    const bar = $('[data-pm-bar]');
+    const seek = $<HTMLInputElement>('[data-pm-seek]');
+    const out = {
+      state: $('[data-pm-state]'),
+      time: $('[data-pm-time]'),
+      headTime: $('[data-pm-headtime]'),
+      ttff: $('[data-pm-ttff]'),
+      stalls: $('[data-pm-stalls]'),
+      buffer: $('[data-pm-buffer]'),
+      range: $('[data-pm-range]'),
+      status: $('[data-pm-status]'),
+      crange: $('[data-pm-crange]'),
+      live: $('[data-pm-live]'),
+    };
+    const figure = root.closest<HTMLElement>('figure');
+    const name = (m: Mode) => (m === 'patched' ? 'Sequential' : 'Rarest-first');
+
+    let mode: Mode = 'patched';
+    let seed = 1;
+    let sim = new PieceSim(mode, seed);
+    let requested = 0;
+    let lastState: Playback | null = null;
+    const drawn: string[] = new Array(PIECES).fill('');
+    const ran: Record<Mode, number> = { stock: 0, patched: 0 };
+
+    let raf = 0;
+    let last = 0;
+    let next = 0;
+    let visible = false;
+
+    /* ---------- drawing ---------- */
+
+    function draw() {
+      const cur = sim.current;
+      for (let i = 0; i < PIECES; i++) {
+        let cls = 'pm__cell';
+        if (sim.have[i]) cls += i < cur ? ' is-have is-played' : ' is-have';
+        else if (sim.busy.has(i)) cls += ' is-busy';
+        else if (mode === 'patched' && i >= cur && i < cur + 14) cls += ' is-next';
+        if (drawn[i] !== cls) {
+          cells[i].className = cls;
+          drawn[i] = cls;
+        }
+      }
+
+      const pos = sim.pos / PIECES;
+      track.style.setProperty('--pos', pos.toFixed(4));
+      track.toggleAttribute('data-flip', pos > 0.82);
+      const t = clock(sim.pos);
+      out.time.textContent = t;
+      out.headTime.textContent = t;
+      out.ttff.textContent = sim.firstFrame === null ? '—' : fmt(sim.firstFrame);
+      out.stalls.textContent = String(sim.stalls);
+      out.buffer.textContent = `${sim.bufferAhead} ${sim.bufferAhead === 1 ? 'piece' : 'pieces'}`;
+      if (document.activeElement !== seek) seek.value = String(sim.current);
+
+      if (sim.state !== lastState) {
+        lastState = sim.state;
+        root.dataset.state = sim.state;
+        out.state.textContent = { buffering: 'Buffering', playing: 'Playing', complete: 'Complete' }[sim.state];
+        if (sim.done) {
+          const ff = sim.firstFrame === null ? 'none' : fmt(sim.firstFrame);
+          out.live.textContent = `${name(mode)} run complete: first frame ${ff}, ${sim.stalls} stalls.`;
+        }
+      }
+
+      const ready = sim.have[requested];
+      out.status.textContent = ready
+        ? '< HTTP/1.1 206 Partial Content'
+        : `< holding: waiting for piece ${requested}`;
+      out.status.classList.toggle('is-waiting', !ready);
+      out.crange.classList.toggle('is-hidden', !ready);
+    }
+
+    function request(piece: number) {
+      requested = piece;
+      const start = piece * PIECE_BYTES;
+      out.range.textContent = `bytes=${start}-`;
+      out.crange.textContent = `< Content-Range: bytes ${start}-${TOTAL_BYTES - 1}/${TOTAL_BYTES}`;
+    }
+
+    function logRun() {
+      const row = root.querySelector<HTMLElement>(`[data-log="${mode}"]`);
+      if (!row) return;
+      const set = (k: string, v: string, n: number) => {
+        const td = row.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+        td.textContent = v;
+        td.dataset.n = String(n);
+      };
+      set('ttff', sim.firstFrame === null ? '—' : fmt(sim.firstFrame), sim.firstFrame ?? Infinity);
+      set('stalls', String(sim.stalls), sim.stalls);
+      set('frozen', fmt(sim.rebuffer), sim.rebuffer);
+      ran[mode] = seed;
+
+      // mark the better value in each column once both runs share a seed
+      for (const k of ['ttff', 'stalls', 'frozen']) {
+        const tds = Array.from(root.querySelectorAll<HTMLElement>(`[data-log] [data-k="${k}"]`));
+        const fair = ran.stock === ran.patched;
+        const vals = tds.map((td) => Number(td.dataset.n ?? NaN));
+        const best = Math.min(...vals);
+        tds.forEach((td, i) => td.classList.toggle('is-best', fair && vals[i] === best && vals[0] !== vals[1]));
+      }
+    }
+
+    /* ---------- running ---------- */
+
+    function start(m: Mode, s = seed) {
+      clearTimeout(next);
+      mode = m;
+      seed = s;
+      sim = new PieceSim(mode, seed);
+      lastState = null;
+      root.dataset.mode = mode;
+      for (const b of modes) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+      for (const tr of root.querySelectorAll('[data-log]')) tr.classList.toggle('is-running', (tr as HTMLElement).dataset.log === mode);
+      request(0);
+      draw();
+    }
+
+    function frame(now: number) {
+      const dt = Math.min(now - last, 120);
+      last = now;
+      for (let left = dt; left > 0; left -= 20) sim.step(Math.min(20, left));
+      draw();
+      if (sim.done) {
+        logRun();
+        for (const tr of root.querySelectorAll('[data-log]')) tr.classList.remove('is-running');
+        raf = 0;
+        // alternate pickers on the same seed, then move to a fresh swarm
+        next = window.setTimeout(() => {
+          const other: Mode = mode === 'patched' ? 'stock' : 'patched';
+          start(other, other === 'patched' ? seed + 1 : seed);
+          sync();
+        }, 2600);
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function running() {
+      return visible && !isPaused(figure);
+    }
+
+    function sync() {
+      if (running() && !raf && !sim.done) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if (!running() && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
+    function resume() {
+      if (isPaused(figure)) setPaused(figure, false);
+      sync();
+    }
+
+    /* ---------- input ---------- */
+
+    for (const b of modes) {
+      b.addEventListener('click', () => {
+        start(b.dataset.mode as Mode, seed);
+        out.live.textContent = `${name(mode)} picker selected; simulation restarted.`;
+        resume();
+      });
+    }
+
+    $('[data-pm-restart]').addEventListener('click', () => {
+      start(mode, seed);
+      resume();
+    });
+
+    function seekTo(piece: number) {
+      if (sim.done) start(mode, seed);
+      sim.seek(piece);
+      request(sim.current);
+      draw();
+      resume();
+    }
+
+    let dragging = false;
+    const pieceAt = (x: number) => {
+      const r = bar.getBoundingClientRect();
+      return Math.max(0, Math.min(PIECES - 1, Math.floor(((x - r.left) / r.width) * PIECES)));
+    };
+    track.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      track.setPointerCapture(e.pointerId);
+      seekTo(pieceAt(e.clientX));
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (dragging && pieceAt(e.clientX) !== sim.current) seekTo(pieceAt(e.clientX));
+    });
+    track.addEventListener('pointerup', () => (dragging = false));
+    track.addEventListener('pointercancel', () => (dragging = false));
+    seek.addEventListener('input', () => seekTo(Number(seek.value)));
+
+    /* ---------- lifecycle ---------- */
+
+    start('patched', 1);
+    if (reduce.matches) setPaused(figure, true);
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(root);
+    figure?.addEventListener('figure:pause', sync);
+  }
+</script>
