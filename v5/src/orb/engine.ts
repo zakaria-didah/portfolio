@@ -30,13 +30,13 @@ interface Params {
 
 const STATES: Record<OrbState, Params> = {
   // slow, hypnotic breathing
-  idle: { speed: 0.3, amp: 0.085, freq: 1.15, twist: 0, ripple: 0, scale: 1, breath: 0.035, intensity: 0.95, fresnel: 2.4, core: 1, halo: 0.55, hueSpeed: 0.018, spin: 0.06, aberration: 0.006, bloom: 0.85 },
+  idle: { speed: 0.3, amp: 0.085, freq: 1.15, twist: 0, ripple: 0, scale: 1, breath: 0.035, intensity: 0.95, fresnel: 2.4, core: 1, halo: 0.3, hueSpeed: 0.018, spin: 0.06, aberration: 0.006, bloom: 0.55 },
   // tighter, brighter rim, leaning in to every keystroke
-  listening: { speed: 0.42, amp: 0.055, freq: 1.4, twist: 0, ripple: 0, scale: 0.9, breath: 0.012, intensity: 1.1, fresnel: 3.4, core: 0.8, halo: 0.75, hueSpeed: 0.03, spin: 0.1, aberration: 0.008, bloom: 0.95 },
+  listening: { speed: 0.42, amp: 0.055, freq: 1.4, twist: 0, ripple: 0, scale: 0.9, breath: 0.012, intensity: 1.1, fresnel: 3.4, core: 0.8, halo: 0.4, hueSpeed: 0.03, spin: 0.1, aberration: 0.008, bloom: 0.62 },
   // high-frequency churn, swirling, split channels
-  thinking: { speed: 1.9, amp: 0.13, freq: 2.2, twist: 1.7, ripple: 0, scale: 0.95, breath: 0.01, intensity: 1.2, fresnel: 2, core: 1.1, halo: 0.85, hueSpeed: 0.14, spin: 1.1, aberration: 0.04, bloom: 1.1 },
+  thinking: { speed: 1.9, amp: 0.13, freq: 2.2, twist: 1.7, ripple: 0, scale: 0.95, breath: 0.01, intensity: 1.2, fresnel: 2, core: 1.1, halo: 0.5, hueSpeed: 0.14, spin: 1.1, aberration: 0.04, bloom: 0.75 },
   // a steady base; the rhythm comes from pulse() on every streamed word
-  speaking: { speed: 0.75, amp: 0.095, freq: 1.3, twist: 0.2, ripple: 0.012, scale: 1, breath: 0.02, intensity: 1.1, fresnel: 2.4, core: 1, halo: 0.75, hueSpeed: 0.05, spin: 0.25, aberration: 0.01, bloom: 1 },
+  speaking: { speed: 0.75, amp: 0.095, freq: 1.3, twist: 0.2, ripple: 0.012, scale: 1, breath: 0.02, intensity: 1.1, fresnel: 2.4, core: 1, halo: 0.45, hueSpeed: 0.05, spin: 0.25, aberration: 0.01, bloom: 0.65 },
 };
 
 /** sRGB hex, converted to linear by THREE.Color. */
@@ -69,7 +69,7 @@ export class OrbEngine {
   private phase = Math.random() * 100;
   private hue = 0.05;
   private time = 0;
-  private birth = 0;
+  private readonly start = performance.now();
   private kick = 0;
   private energy = 0;
   private readonly leanDir = new THREE.Vector3(0, -1, 0);
@@ -84,12 +84,13 @@ export class OrbEngine {
     private readonly options: OrbOptions,
   ) {
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-    this.renderer.setClearColor('#050508');
     this.renderer.domElement.setAttribute('aria-hidden', 'true');
     this.renderer.domElement.className = 'orb-canvas';
     container.appendChild(this.renderer.domElement);
 
     this.camera.position.z = CAMERA_Z;
+    // a scene background goes through colour management once; a clear colour would be encoded twice by OutputPass
+    this.scene.background = new THREE.Color('#050508');
 
     const palette = PALETTE.map((hex) => new THREE.Color(hex));
     const geometry = this.sphere(options.lowPower ? 28 : 44);
@@ -123,7 +124,10 @@ export class OrbEngine {
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.85, 0.6, 0);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0, 0.28);
+    // keep the glow near the orb: the widest mips would wash the whole void grey once encoded to sRGB
+    this.bloom.compositeMaterial.uniforms.bloomFactors.value = [1, 0.55, 0.22, 0.05, 0];
+    this.bloom.enabled = !options.lowPower;
     this.composer.addPass(this.bloom);
     this.aberration = new ShaderPass(aberrationShader);
     this.aberration.uniforms.uCenter.value = new THREE.Vector2(0.5, 0.5);
@@ -190,7 +194,7 @@ export class OrbEngine {
 
   /** A word was spoken. */
   pulse(strength = 1) {
-    this.energy = Math.min(this.energy + 0.32 * strength, 1.4);
+    this.energy = Math.min(this.energy + 0.3 * strength, 1);
   }
 
   private onPointer = (event: PointerEvent) => {
@@ -227,8 +231,8 @@ export class OrbEngine {
     this.hue += c.hueSpeed * dt * motion;
     this.kick *= Math.exp(-dt * 6);
     this.energy *= Math.exp(-dt * 5);
-    this.birth = Math.min(1, this.birth + dt / 2.2);
-    const born = 1 - Math.pow(1 - this.birth, 3);
+    const birth = Math.min(1, (now - this.start) / 2200);
+    const born = 1 - Math.pow(1 - birth, 3);
 
     this.follow(dt);
 
@@ -253,13 +257,13 @@ export class OrbEngine {
     const twist = c.twist * Math.sin(this.phase * 0.35) * motion;
     const lean = this.kick * 0.09;
     this.updateShell(this.shell, c, this.phase, twist, lean, born, 1);
-    this.updateShell(this.aura, c, this.phase + 7.3, -twist * 0.6, lean * 0.6, born, 0.32);
+    this.updateShell(this.aura, c, this.phase + 7.3, -twist * 0.6, lean * 0.6, born, 0.25);
 
     const hu = this.halo.material.uniforms;
     hu.uPhase.value = this.phase;
     hu.uHue.value = this.hue;
     hu.uStrength.value = c.halo * born * (1 + this.energy * 0.25);
-    hu.uHeart.value = (0.18 + this.energy * 0.45 + this.kick * 0.2) * born;
+    hu.uHeart.value = (0.1 + this.energy * 0.35 + this.kick * 0.15) * born;
 
     const jitter = this.state === 'thinking' && !this.options.reducedMotion ? 1 + 0.4 * Math.sin(this.time * 17) : 1;
     this.aberration.uniforms.uAmount.value = c.aberration * jitter * motion;

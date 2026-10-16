@@ -163,13 +163,13 @@ void main() {
   float veins = pow(1.0 - abs(f), 9.0);
   float body = uCore * (0.3 + 0.7 * smoothstep(-0.5, 0.9, w.x));
 
-  vec3 c = a * body * 0.32;
-  c += mix(a, b, 0.5 + 0.5 * w.y) * fres * 1.6;
-  c += b * veins * (0.4 + uEnergy * 0.9) * (0.35 + fres);
-  c += vec3(0.85, 0.9, 1.0) * pow(fres, 6.0) * 0.5;
+  vec3 c = a * body * 0.22;
+  c += mix(a, b, 0.5 + 0.5 * w.y) * fres * 1.15;
+  c += b * veins * (0.25 + uEnergy * 0.7) * (0.3 + fres);
+  c += vec3(0.85, 0.9, 1.0) * pow(fres, 6.0) * 0.35;
   c *= uIntensity;
-  if (facing < 0.0) c *= 0.4;
-  gl_FragColor = vec4(c, 1.0);
+  if (facing < 0.0) c *= 0.35;
+  gl_FragColor = vec4(min(c, vec3(1.4)), 1.0);
 }
 `;
 
