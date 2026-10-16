@@ -1,0 +1,471 @@
+---
+/**
+ * ⌘K / Ctrl+K (or "/") command palette: jump to any sheet or detail, copy the email,
+ * switch theme, grab the résumé or open a project. Combobox + listbox on a native dialog.
+ */
+import Icon from './Icon.astro';
+import { links, projects, sheets } from '../data/site';
+
+interface Command {
+  group: 'Go to' | 'Actions' | 'Links';
+  label: string;
+  hint: string;
+  href?: string;
+  action?: 'copy-email' | 'theme';
+  download?: boolean;
+  external?: boolean;
+  keywords?: string;
+}
+
+const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const details = Object.values(projects);
+
+const commands: Command[] = [
+  ...sheets.map((s) => ({ group: 'Go to' as const, label: `${s.no} · ${s.title}`, hint: s.layer, href: `#${s.id}` })),
+  ...details.map((p) => ({
+    group: 'Go to' as const,
+    label: p.name,
+    hint: `Detail ${p.ref}`,
+    href: `#${p.id}`,
+    keywords: p.stack.join(' '),
+  })),
+  { group: 'Go to', label: 'C / C++ systems', hint: 'Detail E', href: '#systems', keywords: 'minishell philo push_swap so_long cpp09' },
+  { group: 'Actions', label: 'Copy email address', hint: links.email, action: 'copy-email', keywords: 'mail contact' },
+  { group: 'Actions', label: 'Switch theme', hint: 'Paper ↔ Blueprint', action: 'theme', keywords: 'dark light mode' },
+  { group: 'Actions', label: 'Download résumé', hint: 'PDF', href: links.resume, download: true, keywords: 'cv resume' },
+  { group: 'Links', label: 'GitHub', hint: host(links.github), href: links.github, external: true },
+  { group: 'Links', label: 'LinkedIn', hint: host(links.linkedin), href: links.linkedin, external: true },
+  ...details
+    .filter((p) => p.live)
+    .map((p) => ({ group: 'Links' as const, label: `${p.name} · live`, hint: host(p.live!), href: p.live, external: true })),
+  ...details
+    .filter((p) => p.source)
+    .map((p) => ({ group: 'Links' as const, label: `${p.name} · source`, hint: host(p.source!), href: p.source, external: true })),
+];
+
+const groups = [...new Set(commands.map((c) => c.group))];
+let n = 0;
+---
+
+<dialog class="cmdk" aria-label="Command palette" data-cmdk>
+  <div class="cmdk__field">
+    <Icon name="search" />
+    <input
+      class="cmdk__input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="cmdk-list"
+      aria-autocomplete="list"
+      aria-label="Type a command or search"
+      placeholder="Jump to a sheet, a project, or an action…"
+      autocomplete="off"
+      spellcheck="false"
+      data-cmdk-input
+    />
+    <kbd>esc</kbd>
+  </div>
+
+  <ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Commands" data-cmdk-list>
+    <li role="presentation" class="cmdk__group" data-results hidden>
+      <p class="cmdk__group-label label" aria-hidden="true">Results</p>
+      <ul role="group" aria-label="Results" data-results-list></ul>
+    </li>
+    {
+      groups.map((g) => (
+        <li role="presentation" class="cmdk__group" data-group={g}>
+          <p class="cmdk__group-label label" aria-hidden="true">
+            {g}
+          </p>
+          <ul role="group" aria-label={g}>
+            {commands
+              .filter((c) => c.group === g)
+              .map((c) => (
+                <li
+                  role="option"
+                  id={`cmd-${n++}`}
+                  class="cmdk__item"
+                  aria-selected="false"
+                  data-label={c.label}
+                  data-keywords={`${c.hint} ${c.keywords ?? ''}`}
+                  data-href={c.href}
+                  data-action={c.action}
+                  data-download={c.download ? '' : undefined}
+                  data-external={c.external ? '' : undefined}
+                >
+                  <span class="cmdk__label">{c.label}</span>
+                  <span class="cmdk__hint mono">{c.hint}</span>
+                  <Icon
+                    name={c.external ? 'arrow-up-right' : c.download ? 'download' : c.action ? 'enter' : 'arrow-right'}
+                    size={14}
+                    class="cmdk__go"
+                  />
+                </li>
+              ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="cmdk__empty" hidden data-cmdk-empty>No match. Try “mediflow”, “theme” or “cv”.</p>
+
+  <div class="cmdk__foot label" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span><kbd>enter</kbd> run</span>
+    <span><kbd>esc</kbd> close</span>
+  </div>
+</dialog>
+
+<p class="toast mono" role="status" aria-live="polite" data-toast></p>
+
+<style>
+  .cmdk {
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(560px, calc(100dvh - 120px));
+    margin: 14vh auto auto;
+    padding: 0;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 10px 10px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+    overflow: hidden;
+  }
+
+  .cmdk[open] {
+    display: flex;
+    flex-direction: column;
+    animation: cmdk-in 0.25s var(--ease);
+  }
+
+  .cmdk::backdrop {
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+
+  @keyframes cmdk-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+  }
+
+  .cmdk__field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink-3);
+  }
+
+  .cmdk__input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border: 0;
+    background: transparent;
+    font-size: 1.05rem;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .cmdk__input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .cmdk__list {
+    flex: 1;
+    margin: 0;
+    padding: 6px 0 10px;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cmdk__list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cmdk__group-label {
+    padding: 12px 16px 6px;
+  }
+
+  .cmdk__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .cmdk__item[aria-selected='true'] {
+    border-left-color: var(--signal);
+    background: var(--signal-wash);
+  }
+
+  .cmdk__label {
+    font-weight: 550;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cmdk__hint {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 26ch;
+  }
+
+  .cmdk__item :global(.cmdk__go) {
+    color: var(--ink-3);
+    opacity: 0;
+  }
+
+  .cmdk__item[aria-selected='true'] :global(.cmdk__go) {
+    color: var(--signal-ink);
+    opacity: 1;
+  }
+
+  .cmdk__empty {
+    padding: 22px 16px 26px;
+    color: var(--ink-3);
+  }
+
+  .cmdk__foot {
+    display: flex;
+    gap: 18px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .cmdk__foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  @media (max-width: 559px) {
+    .cmdk {
+      margin-top: 10px;
+    }
+    .cmdk__hint {
+      display: none;
+    }
+    .cmdk__foot {
+      display: none;
+    }
+  }
+
+  /* ---------- toast ---------- */
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--status-h) + 24px);
+    z-index: 60;
+    padding: 10px 14px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      transform 0.35s var(--ease);
+  }
+
+  .toast.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+
+<script>
+  import { links } from '../data/site';
+  import { toggleTheme } from '../scripts/theme';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cmdk]');
+  const toast = document.querySelector<HTMLElement>('[data-toast]');
+
+  if (dialog) {
+    const input = dialog.querySelector<HTMLInputElement>('[data-cmdk-input]')!;
+    const items = Array.from(dialog.querySelectorAll<HTMLElement>('.cmdk__item'));
+    const groups = Array.from(dialog.querySelectorAll<HTMLElement>('.cmdk__group:not([data-results])'));
+    const results = dialog.querySelector<HTMLElement>('[data-results]')!;
+    const resultsList = dialog.querySelector<HTMLElement>('[data-results-list]')!;
+    const homes = new Map(items.map((el) => [el, el.parentElement!]));
+    const empty = dialog.querySelector<HTMLElement>('[data-cmdk-empty]')!;
+    let visible: HTMLElement[] = items;
+    let active = 0;
+
+    let toastTimer = 0;
+    const say = (msg: string) => {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('is-on'), 2200);
+    };
+
+    /** subsequence match, rewarding consecutive letters, word starts and whole-substring hits */
+    const score = (query: string, text: string) => {
+      if (!query) return 1;
+      const t = text.toLowerCase();
+      let s = 0;
+      let at = -1;
+      let streak = 0;
+      for (const ch of query) {
+        const i = t.indexOf(ch, at + 1);
+        if (i < 0) return 0;
+        streak = i === at + 1 ? streak + 1 : 0;
+        s += 1 + streak * 2 + (i === 0 || /[\s·/_-]/.test(t[i - 1]) ? 3 : 0);
+        at = i;
+      }
+      if (t.includes(query)) s += 10;
+      if (t.startsWith(query)) s += 4;
+      return s;
+    };
+
+    const select = (i: number) => {
+      if (!visible.length) return;
+      active = (i + visible.length) % visible.length;
+      for (const el of items) el.setAttribute('aria-selected', 'false');
+      const el = visible[active];
+      el.setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', el.id);
+      el.scrollIntoView({ block: 'nearest' });
+    };
+
+    /* empty query: grouped commands. Otherwise: one ranked list, best match first. */
+    const filter = () => {
+      const q = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!q) {
+        for (const el of items) {
+          el.hidden = false;
+          homes.get(el)!.append(el);
+        }
+        for (const g of groups) g.hidden = false;
+        results.hidden = true;
+        visible = items;
+      } else {
+        const ranked = items
+          .map((el) => ({
+            el,
+            s: Math.max(score(q, el.dataset.label ?? ''), score(q, el.dataset.keywords ?? '') * 0.6),
+          }))
+          .filter((r) => r.s > 0)
+          .sort((a, b) => b.s - a.s);
+        visible = ranked.map((r) => r.el);
+        for (const el of items) el.hidden = !visible.includes(el);
+        resultsList.replaceChildren(...visible);
+        for (const g of groups) g.hidden = true;
+        results.hidden = visible.length === 0;
+      }
+      empty.hidden = visible.length > 0;
+      if (visible.length) select(0);
+      else input.removeAttribute('aria-activedescendant');
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      input.value = '';
+      filter();
+      dialog.showModal();
+      input.focus();
+    };
+
+    const goTo = (hash: string) => {
+      const target = document.querySelector<HTMLElement>(hash);
+      if (!target) return;
+      history.pushState(null, '', hash);
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    };
+
+    const run = async (el: HTMLElement | undefined) => {
+      if (!el) return;
+      const { href, action } = el.dataset;
+      dialog.close();
+
+      if (action === 'copy-email') {
+        try {
+          await navigator.clipboard.writeText(links.email);
+          say(`Copied ${links.email}`);
+        } catch {
+          say(links.email);
+        }
+      } else if (action === 'theme') {
+        toggleTheme({ x: innerWidth / 2, y: innerHeight / 2 });
+      } else if (href?.startsWith('#')) {
+        goTo(href);
+      } else if (href && el.hasAttribute('data-download')) {
+        const a = Object.assign(document.createElement('a'), { href, download: '' });
+        a.click();
+      } else if (href) {
+        window.open(href, '_blank', 'noopener');
+      }
+    };
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        select(active + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        select(active - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        select(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        select(visible.length - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        run(visible[active]);
+      }
+    });
+
+    for (const el of items) {
+      el.addEventListener('pointermove', () => {
+        const i = visible.indexOf(el);
+        if (i !== active) select(i);
+      });
+      el.addEventListener('click', () => run(el));
+    }
+
+    // click on the backdrop closes
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as Element | null)?.closest('[data-palette-open]');
+      if (trigger) open();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable="true"]');
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) dialog.close();
+        else open();
+      } else if (e.key === '/' && !typing && !dialog.open) {
+        e.preventDefault();
+        open();
+      }
+    });
+  }
+</script>
