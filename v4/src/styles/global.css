@@ -1,0 +1,516 @@
+/* ==========================================================================
+   Portfolio v4 — "the drawing set"
+   Every colour is written once with light-dark(): paper (light) ↔ blueprint (dark).
+   [data-theme] pins a scheme; without it the page follows the system.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces */
+  --paper: light-dark(#eeebe3, #0b1930);
+  --paper-2: light-dark(#e5e1d6, #0e1f3b);
+  --surface: light-dark(#f6f4ee, #0f2340);
+  --surface-2: light-dark(#fbfaf6, #12284a);
+
+  /* ink */
+  --ink: light-dark(#16150f, #e8edf5);
+  --ink-2: light-dark(#47443c, #afbcd2);
+  --ink-3: light-dark(#686459, #8395b3);
+  --line: light-dark(rgb(22 21 15 / 0.16), rgb(175 198 235 / 0.18));
+  --line-strong: light-dark(rgb(22 21 15 / 0.42), rgb(200 218 245 / 0.46));
+
+  /* drafting grid */
+  --grid: light-dark(rgb(43 85 184 / 0.055), rgb(150 185 240 / 0.05));
+  --grid-major: light-dark(rgb(43 85 184 / 0.1), rgb(150 185 240 / 0.095));
+
+  /* signal (the red pencil) and dimension (the blue pencil) */
+  --signal: light-dark(#de4a22, #ff7a45);
+  --signal-ink: light-dark(#b93315, #ff8a5b);
+  --signal-strong: light-dark(#c4381a, #ff7a45);
+  --on-signal: light-dark(#ffffff, #0b1930);
+  --signal-wash: light-dark(rgb(222 74 34 / 0.1), rgb(255 122 69 / 0.14));
+  --dim: light-dark(#2b55b8, #7fb0ff);
+  --dim-wash: light-dark(rgb(43 85 184 / 0.09), rgb(127 176 255 / 0.12));
+
+  /* hatching used on cut faces */
+  --hatch: light-dark(rgb(22 21 15 / 0.22), rgb(200 218 245 / 0.22));
+
+  /* type */
+  --font-sans: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    monospace;
+
+  --step--2: 0.6875rem;
+  --step--1: 0.8125rem;
+  --step-0: 1.0625rem;
+  --step-1: clamp(1.1875rem, 1.08rem + 0.45vw, 1.4375rem);
+  --step-2: clamp(1.4rem, 1.15rem + 1.05vw, 2rem);
+  --step-3: clamp(1.9rem, 1.35rem + 2.4vw, 3.25rem);
+  --step-4: clamp(2.6rem, 1.5rem + 4.8vw, 5.25rem);
+  --step-hero: clamp(3.4rem, 0.9rem + 9.6vw, 9.75rem);
+
+  /* layout */
+  --maxw: 1320px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --bar-h: 56px;
+  --status-h: 0px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Browsers without light-dark() get the paper palette. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --paper: #eeebe3;
+    --paper-2: #e5e1d6;
+    --surface: #f6f4ee;
+    --surface-2: #fbfaf6;
+    --ink: #16150f;
+    --ink-2: #47443c;
+    --ink-3: #686459;
+    --line: rgb(22 21 15 / 0.16);
+    --line-strong: rgb(22 21 15 / 0.42);
+    --grid: rgb(43 85 184 / 0.055);
+    --grid-major: rgb(43 85 184 / 0.1);
+    --signal: #de4a22;
+    --signal-ink: #b93315;
+    --signal-strong: #c4381a;
+    --on-signal: #ffffff;
+    --signal-wash: rgb(222 74 34 / 0.1);
+    --dim: #2b55b8;
+    --dim-wash: rgb(43 85 184 / 0.09);
+    --hatch: rgb(22 21 15 / 0.22);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --status-h: 30px;
+  }
+}
+
+/* ---------- reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--bar-h) + 12px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd,
+ol,
+ul {
+  margin: 0;
+}
+
+ol[role="list"],
+ul[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* ---------- base ---------- */
+
+body {
+  min-height: 100dvh;
+  padding-bottom: var(--status-h);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: 50% -1px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1.6;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--signal-strong);
+  color: var(--on-signal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+html {
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+/* ---------- layout ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.sheet {
+  position: relative;
+  padding-block: clamp(72px, 9vw, 128px);
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- type helpers ---------- */
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+}
+
+.display {
+  font-stretch: 118%;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+}
+
+.sheet-title {
+  font-size: var(--step-4);
+  font-stretch: 118%;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 46ch;
+}
+
+.signal {
+  color: var(--signal-ink);
+}
+
+/* ---------- links & buttons ---------- */
+
+.link {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition:
+    background-size 0.35s var(--ease),
+    color 0.2s;
+}
+
+.link:hover {
+  color: var(--signal-ink);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+.btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  --btn-bd: var(--ink);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 46px;
+  padding: 0 1.15rem;
+  border: 1px solid var(--btn-bd);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform 0.3s var(--ease);
+}
+
+.btn--primary {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--paper);
+}
+
+.btn:hover {
+  --btn-bg: var(--signal-strong);
+  --btn-fg: var(--on-signal);
+  --btn-bd: var(--signal-strong);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--small {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  font-size: 0.7rem;
+}
+
+.btn[data-nudge="down"]:hover svg {
+  transform: translateY(2px);
+}
+.btn[data-nudge="right"]:hover svg {
+  transform: translateX(3px);
+}
+.btn[data-nudge="up-right"]:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- chips ---------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* ---------- figures ---------- */
+
+.fig {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.fig__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fig__cap b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* corner ticks drawn on any element with .ticks */
+.ticks {
+  --tick: 10px;
+  --tick-c: var(--ink);
+  background:
+    linear-gradient(var(--tick-c), var(--tick-c)) top left / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) top left / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) top right / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) top right / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom left / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom left / 1px var(--tick),
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom right / var(--tick) 1px,
+    linear-gradient(var(--tick-c), var(--tick-c)) bottom right / 1px var(--tick);
+  background-repeat: no-repeat;
+}
+
+/* ---------- keyboard hint ---------- */
+
+kbd,
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 0.35em;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+/* ---------- reveal on scroll ----------
+   .reveal-ready is added by the reveal script after it has marked everything
+   already on screen, so content never hides without a script to bring it back. */
+
+.reveal-ready [data-reveal] {
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+  transition-delay: calc(var(--d, 0) * 70ms);
+}
+
+.reveal-ready [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* ---------- accessibility ---------- */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.2s var(--ease);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* theme switch: circular reveal handled in JS, the old/new snapshots just swap */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
