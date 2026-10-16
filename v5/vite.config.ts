@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     target: 'es2022',
-    chunkSizeWarningLimit: 800,
+    chunkSizeWarningLimit: 700,
   },
 });

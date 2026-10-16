@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { OrbEngine, type OrbState } from './engine';
+import type { OrbEngine, OrbState } from './engine';
 
 interface Props {
   state: OrbState;
@@ -10,37 +10,40 @@ interface Props {
   onUnsupported: () => void;
 }
 
-/** Full-viewport WebGL layer behind everything else. */
+/** Full-viewport WebGL layer behind everything else. Three.js loads in its own chunk, after the text. */
 export function Orb({ state, slot, engine, onUnsupported }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const fail = useRef(onUnsupported);
-  const initial = useRef(state);
+  const latest = useRef({ state, onUnsupported });
 
   useEffect(() => {
-    if (!host.current) return;
-    let orb: OrbEngine;
-    try {
-      orb = new OrbEngine(host.current, {
-        reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-        lowPower: matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4,
+    latest.current = { state, onUnsupported };
+    engine.current?.setState(state);
+  }, [engine, state, onUnsupported]);
+
+  useEffect(() => {
+    let orb: OrbEngine | null = null;
+    let cancelled = false;
+    import('./engine')
+      .then(({ OrbEngine }) => {
+        if (cancelled || !host.current) return;
+        orb = new OrbEngine(host.current, {
+          reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+          lowPower: matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency ?? 8) <= 4,
+        });
+        orb.setSlot(slot.current);
+        orb.setState(latest.current.state);
+        engine.current = orb;
+      })
+      .catch((error: unknown) => {
+        console.warn('[orb] no WebGL, falling back to the CSS orb:', error);
+        if (!cancelled) latest.current.onUnsupported();
       });
-    } catch (error) {
-      console.warn('[orb] no WebGL, falling back to the CSS orb:', error);
-      fail.current();
-      return;
-    }
-    orb.setSlot(slot.current);
-    orb.setState(initial.current);
-    engine.current = orb;
     return () => {
-      orb.dispose();
+      cancelled = true;
+      orb?.dispose();
       engine.current = null;
     };
   }, [engine, slot]);
-
-  useEffect(() => {
-    engine.current?.setState(state);
-  }, [engine, state]);
 
   return <div ref={host} className="orb-layer" aria-hidden="true" />;
 }
