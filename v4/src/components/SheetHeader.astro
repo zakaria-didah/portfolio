@@ -1,0 +1,52 @@
+---
+import { sheet, type SheetId } from '../data/site';
+
+interface Props {
+  id: SheetId;
+}
+
+const s = sheet(Astro.props.id);
+---
+
+<div class="sheet-head" aria-hidden="true">
+  <span class="sheet-head__no">Sheet {s.no}<span class="sheet-head__of">/{s.of}</span></span>
+  <span class="sheet-head__rule"></span>
+  <span class="sheet-head__name">{s.layer}</span>
+</div>
+
+<style>
+  .sheet-head {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+
+  .sheet-head__no {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .sheet-head__of {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  /* a drafting ruler: minor ticks every 8px, major every 40px */
+  .sheet-head__rule {
+    flex: 1;
+    height: 9px;
+    background:
+      repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 40px) left bottom / 100% 9px no-repeat,
+      repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 8px) left bottom / 100% 5px
+        no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) left bottom / 100% 1px no-repeat;
+  }
+</style>
