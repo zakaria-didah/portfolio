@@ -1,0 +1,262 @@
+---
+import Icon from './Icon.astro';
+import SheetHeader from './SheetHeader.astro';
+import { certification, education, principles, sheet } from '../data/site';
+
+const s = sheet('notes');
+---
+
+<section
+  id="notes"
+  class="sheet notes"
+  aria-labelledby="notes-title"
+  data-sheet-no={s.no}
+  data-sheet-title={s.title}
+  data-sheet-layer={s.layer}
+>
+  <div class="wrap">
+    <SheetHeader id="notes" />
+
+    <div class="notes__grid">
+      <div class="notes__left">
+        <h2 id="notes-title" class="sheet-title" data-reveal>General<br />notes.</h2>
+
+        <article class="cred" data-reveal>
+          <p class="label">N1 · Education</p>
+          <h3 class="cred__title">{education.school}</h3>
+          <p class="cred__org">{education.org} · {education.place}</p>
+          <p class="cred__program">{education.program}</p>
+
+          <div class="span" role="img" aria-label={`From ${education.from} to ${education.to.toLowerCase()}`}>
+            <span class="span__end mono">{education.from}</span>
+            <span class="span__line" aria-hidden="true">
+              <span class="span__label mono">Core curriculum</span>
+            </span>
+            <span class="span__end span__end--open mono">{education.to}</span>
+          </div>
+        </article>
+
+        <article class="cred" data-reveal style="--d:1">
+          <p class="label">N2 · Certification</p>
+          <h3 class="cred__title cred__title--sm">
+            {certification.name} <span class="cred__ver mono">{certification.version}</span>
+          </h3>
+          <p class="cred__org">
+            <Icon name="check" size={14} /> Issued by {certification.issuer}
+          </p>
+        </article>
+      </div>
+
+      <ol class="gn" role="list" aria-label="How I work">
+        {
+          principles.map((p, i) => (
+            <li class="gn__item" data-reveal style={`--d:${i}`}>
+              <span class="gn__n mono" aria-hidden="true">
+                {String(i + 3).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="gn__title mono">{p.title}</h3>
+                <p class="gn__text">{p.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .notes__grid {
+    display: grid;
+    gap: clamp(40px, 6vw, 72px);
+  }
+
+  @media (min-width: 1000px) {
+    .notes__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 72px;
+    }
+  }
+
+  .notes__left {
+    display: grid;
+    align-content: start;
+    gap: 28px;
+  }
+
+  .notes__left .sheet-title {
+    margin-bottom: clamp(8px, 2vw, 24px);
+  }
+
+  /* ---------- credentials ---------- */
+
+  .cred {
+    display: grid;
+    gap: 6px;
+    padding: 20px 22px 24px;
+    border: 1px solid var(--ink);
+    background: var(--surface);
+  }
+
+  .cred__title {
+    margin-top: 8px;
+    font-size: var(--step-2);
+    font-weight: 720;
+    font-stretch: 114%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .cred__title--sm {
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+
+  .cred__ver {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--signal);
+    color: var(--signal-ink);
+    font-size: 0.7rem;
+    font-weight: 600;
+    vertical-align: 0.2em;
+  }
+
+  .cred__org {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-2);
+  }
+
+  .cred__org :global(svg) {
+    color: var(--signal);
+  }
+
+  .cred__program {
+    font-size: 0.92rem;
+    color: var(--ink-3);
+  }
+
+  /* an open-ended dimension line: it started in 2024 and has not stopped */
+  .span {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    color: var(--dim);
+  }
+
+  .span__end {
+    position: relative;
+    padding-block: 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .span__end::before {
+    content: '';
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: currentColor;
+  }
+
+  .span__end--open::before {
+    left: auto;
+    right: calc(100% + 10px);
+    background: repeating-linear-gradient(currentColor 0 3px, transparent 3px 6px);
+  }
+
+  .span__line {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, currentColor 70%, transparent 70%) 0 0 / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px) 0 0 / 100% 1px no-repeat;
+  }
+
+  .span__line::before,
+  .span__line::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 1px solid currentColor;
+    border-right: 1px solid currentColor;
+  }
+
+  .span__line::before {
+    left: 0;
+    transform: translateY(-50%) rotate(-135deg);
+  }
+
+  .span__line::after {
+    right: 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .span__label {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    padding: 0 6px;
+    background: var(--surface);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ---------- general notes ---------- */
+
+  .gn {
+    display: grid;
+    align-content: start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ink);
+  }
+
+  @media (min-width: 1000px) {
+    .gn {
+      margin-top: calc(var(--step-4) * 1.9 + 24px);
+    }
+  }
+
+  .gn__item {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 16px;
+    padding: 24px 0 28px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .gn__n {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--signal-ink);
+  }
+
+  .gn__title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .gn__text {
+    margin-top: 10px;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+</style>
