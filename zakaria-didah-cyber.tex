@@ -1,0 +1,136 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+
+% Adjust margins
+\geometry{left=0.8in, top=0.8in, right=0.8in, bottom=0.5in}
+
+\urlstyle{same}
+
+\addtolength{\textheight}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\hyphenpenalty=1000000
+\exhyphenpenalty=1000
+%-------------------------------------------
+%%%%%%  CV STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Zakaria Didah } \\ \vspace{3pt}
+    \small +212 762397880 $\vert{}$ \href{mailto:zakariadidah@gmail.com}{zakariadidah@gmail.com} $\vert{}$ 
+    \href{https://github.com/zakaria-didah}{GitHub} $\vert{}$ \href{https://www.linkedin.com/in/zakaria-didah/}{LinkedIn} $\vert{}$ \href{https://zakaria-didah.dev/}{portfolio} $\vert{}$ Safi, Morocco
+\end{center}
+
+
+%-----------SUMMARY-----------
+\section{Professional Summary}
+Software Engineering student at 1337 Coding School (42 Network) specializing in low-level systems, distributed architectures, and full-stack platforms. Experienced in modern C/C++, Go, Python, and TypeScript, with a focus on high-throughput backend services, network programming, and practical AI tooling.
+
+%-----------TECHNICAL & SOFT SKILLS-----------
+\section{Technical \& Soft Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+      \textbf{Languages}{: C/C++, Go, Python, TypeScript, Java, Bash, SQL} \\
+      \textbf{Software Development}{: REST APIs, Microservices, React 18, NestJS, Prisma ORM, Svelte, WebSockets, Socket.io} \\
+      \textbf{DevOps \& Systems}{: Linux/POSIX, Docker, Caddy, Cloudflare Tunnels, CI/CD, Git, AWS EC2, Network Security, JWT} \\
+      \textbf{Soft Skills}{: Team Collaboration, Autonomous Problem-Solving, Technical Ownership}
+    }}
+ \end{itemize}
+
+%-----------CERTIFICATIONS-----------
+\section{Certifications}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+      \textbf{Google Cybersecurity Professional Certificate V2} $\vert{}$ \emph{Issued by Coursera}
+    }}
+\end{itemize}
+
+%-----------PROJECTS-----------
+\section{Projects}
+  \resumeSubHeadingListStart
+
+    \resumeProjectHeading
+        {\textbf{RegWatch} $\vert{}$ \emph{Python, FastAPI, LLM Agents, PostgreSQL, Docker}}{}
+        \resumeItemListStart
+          \resumeItem{Engineered an autonomous regulatory intelligence pipeline to scrape, normalize, and monitor policy shifts across heterogeneous government portals and legal gazettes for OCP.}
+          \resumeItem{Built an automated delta-extraction and LLM processing engine that detects statutory amendments, cross-references target product taxonomies, and generates structured compliance alerts with 100\% direct citation traceability.}
+          \resumeItem{Implemented human-in-the-loop review workflows with uncertainty scoring and deduplication heuristics to eliminate alert fatigue and streamline expert validation.}
+        \resumeItemListEnd
+    
+    \resumeProjectHeading
+        {\textbf{MediFlow} $\vert{}$ \emph{NestJS, React 18, Prisma ORM, MySQL, Socket.io, TypeScript} $\vert{}$ \href{https://mediflow.zakaria-didah.dev}{mediflow.zakaria-didah.dev}}{}
+        \resumeItemListStart
+          \resumeItem{Architected a clinical documentation platform that processes doctor-patient audio through a speech-to-text pipeline to generate structured medical notes automatically.}
+          \resumeItem{Engineered a NestJS backend with Prisma ORM, enforcing strict Role-Based Access Control (RBAC) and JWT authentication to protect confidential patient records.}
+          \resumeItem{Implemented bi-directional real-time communication via Socket.io and reduced client-side data fetching overhead using React Query caching within a TypeScript monorepo.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{Exatorrent (Fork \& Extension)} $\vert{}$ \emph{Go, Svelte, WebSockets, Docker, AWS} $\vert{}$ \href{https://exatorrent.zakaria-didah.dev}{exatorrent.zakaria-didah.dev}}{}
+        \resumeItemListStart
+          \resumeItem{Extended an open-source torrent client in Go to support sequential piece-prioritization, enabling direct in-browser video streaming while files are still downloading.}
+          \resumeItem{Engineered custom byte-range request handlers to feed incomplete video streams to HTML5 media players with minimal initial buffering latency.}
+          \resumeItem{Containerized the Go backend and Svelte client with multi-stage Dockerfiles and deployed services across cloud VM environments (AWS EC2, Oracle Cloud).}
+        \resumeItemListEnd
+        
+    \resumeProjectHeading
+        {\textbf{1337 Core Curriculum Projects} $\vert{}$ \emph{C, C++98, Unix Systems, Spring Boot}}{}
+        \resumeItemListStart
+          \resumeItem{\textbf{ft\_transcendence:} Developed a full-stack real-time platform featuring a live chat engine, user presence monitoring, OAuth 2.0, and 2FA authentication.}
+        \resumeItemListEnd
+        
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {1337 Coding School -- UM6P (42 Network)}{Ben Guerir, Morocco}
+      {Software Engineering Student (Core Curriculum)}{2024 -- Present}
+  \resumeSubHeadingListEnd
+
+\end{document}

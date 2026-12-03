@@ -1,0 +1,164 @@
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+
+% Adjust margins
+\geometry{left=0.8in, top=0.5in, right=0.8in, bottom=0.5in}
+
+\urlstyle{same}
+
+\addtolength{\textheight}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\hyphenpenalty=1000000
+\exhyphenpenalty=1000
+%-------------------------------------------
+%%%%%%  CV STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Zakaria Didah } \\ \vspace{3pt}
+    \large DevSecOps \& Application Security Engineer \\ \vspace{3pt}
+    \small +212 762397880 $\vert{}$ \href{mailto:zakariadidah@gmail.com}{zakariadidah@gmail.com} $\vert{}$
+    \href{https://github.com/zakaria-didah}{GitHub} $\vert{}$ \href{https://www.linkedin.com/in/zakaria-didah/}{LinkedIn} $\vert{}$ \href{https://zakaria-didah.dev/}{portfolio} $\vert{}$ Safi, Morocco
+\end{center}
+
+
+%-----------SUMMARY-----------
+\section{Professional Summary}
+DevSecOps-focused Software Engineering student at 1337 Coding School (42 Network), Google-certified in cybersecurity. Ships containerized services with security built in (access control, hardened Linux/Docker, CI/CD), with offensive experience from HackerOne and Hack The Box hackathons.
+
+%-----------TECHNICAL & SOFT SKILLS-----------
+\section{Technical \& Soft Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+      \textbf{Security}{: OWASP Top 10, Bug Bounty, CTF, OAuth 2.0, JWT, 2FA, RBAC, Network Security} \\
+      \textbf{DevOps \& Systems}{: Linux/POSIX, Docker, CI/CD, Git, AWS EC2, Oracle Cloud, Caddy, Cloudflare Tunnels} \\
+      \textbf{Languages}{: C/C++, Go, Python, TypeScript, Java, Bash, SQL} \\
+      \textbf{Software Development}{: REST APIs, Microservices, FastAPI, NestJS, React 18, Prisma, Svelte, WebSockets} \\
+      \textbf{Soft Skills}{: Team Collaboration, Autonomous Problem-Solving, Technical Ownership}
+    }}
+ \end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Freelance Software Engineer -- RegWatch}{Hybrid}
+      {OCP Nutricrops \;$\vert{}$\; \emph{Python, FastAPI, LLM Agents, PostgreSQL, Docker}}{10/2026 -- 11/2026}
+      \resumeItemListStart
+        \resumeItem{Engineered an autonomous pipeline that monitors government portals and legal gazettes.}
+        \resumeItem{Built an LLM engine that detects legal amendments and issues alerts with 100\% citation traceability.}
+        \resumeItem{Added human-in-the-loop review with uncertainty scoring and deduplication to eliminate alert fatigue.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------HACKATHONS-----------
+\section{Hackathons \& Competitions}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {NullHat}{11/2025}
+      {Hacking event hosted by HackerOne}{}
+      \resumeItemListStart
+        \resumeItem{Hunted and reported web vulnerabilities on live in-scope targets under HackerOne's disclosure rules.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {International Cybersecurity Hackathon -- 42 Germany \& 1337 Morocco}{01/2025}
+      {Sponsored by Hack The Box}{}
+      \resumeItemListStart
+        \resumeItem{Solved offensive security challenges on Hack The Box as part of a cross-campus team of 42 Network students.}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------CERTIFICATIONS-----------
+\section{Certifications}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+      \textbf{Google Cybersecurity Professional Certificate V2} $\vert{}$ \emph{Issued by Coursera}
+    }}
+\end{itemize}
+
+%-----------PROJECTS-----------
+\section{Projects}
+  \resumeSubHeadingListStart
+
+    \resumeProjectHeading
+        {\textbf{MediFlow} $\vert{}$ \emph{NestJS, React 18, Prisma ORM, MySQL, Socket.io, TypeScript} $\vert{}$ \href{https://mediflow.zakaria-didah.dev}{mediflow.zakaria-didah.dev}}{}
+        \resumeItemListStart
+          \resumeItem{Architected a platform that turns doctor-patient audio into structured medical notes.}
+          \resumeItem{Secured confidential patient records with strict RBAC and JWT authentication.}
+          \resumeItem{Added real-time updates via Socket.io and React Query caching to cut fetch overhead.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{Exatorrent (Fork \& Extension)} $\vert{}$ \emph{Go, Svelte, WebSockets, Docker, AWS} $\vert{}$ \href{https://exatorrent.zakaria-didah.dev}{exatorrent.zakaria-didah.dev}}{}
+        \resumeItemListStart
+          \resumeItem{Added sequential piece-prioritization to a Go torrent client for in-browser streaming mid-download.}
+          \resumeItem{Containerized the stack with multi-stage Dockerfiles and deployed it on AWS EC2 and Oracle Cloud.}
+        \resumeItemListEnd
+
+    \resumeProjectHeading
+        {\textbf{1337 Core Curriculum Projects} $\vert{}$ \emph{C, C++98, Unix Systems, Spring Boot}}{}
+        \resumeItemListStart
+          \resumeItem{\textbf{ft\_transcendence:} Full-stack real-time platform with live chat, user presence, OAuth 2.0, and 2FA.}
+        \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {1337 Coding School -- UM6P (42 Network)}{Ben Guerir, Morocco}
+      {Software Engineering Student (Core Curriculum)}{2024 -- Present}
+  \resumeSubHeadingListEnd
+
+\end{document}
