@@ -3,30 +3,63 @@ import { buildSeal, prng } from './seal.js';
 const root = document.documentElement;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const TAU = Math.PI * 2;
-let gradientCount = 0;
+const seals = [];
 
-/* ---------- Seals ---------- */
+/* ---------- Seals ----------
+   Each ring is stroked once into its own canvas, then turned with a CSS
+   transform, so spinning never re-rasterizes thousands of curves. The
+   iris gradient is not symmetric, so when a ring comes to rest on a
+   register angle we repaint it with the gradient turned instead and
+   reset the transform: same picture, pixel-sharp again. */
 
 function drawSeal(host) {
   const { step, layers } = buildSeal(host.dataset.seal, { detail: Number(host.dataset.detail) || 1 });
-  return {
-    step,
-    layers: layers.map((layer, i) => {
-      const id = `iris-${gradientCount++}`;
-      const [x1, y1, x2, y2] = layer.gradient;
-      const el = document.createElement('span');
-      el.className = 'seal__layer';
-      el.style.setProperty('--i', i);
-      el.innerHTML =
-        `<svg viewBox="-1000 -1000 2000 2000" aria-hidden="true" focusable="false">` +
-        `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">` +
-        `<stop offset="0" class="iris-a"/><stop offset="1" class="iris-b"/></linearGradient></defs>` +
-        `<path d="${layer.d}" stroke="url(#${id})"/></svg>`;
-      host.append(el);
-      return { el, spin: layer.spin };
-    }),
+  const rings = layers.map((layer, i) => {
+    const el = document.createElement('canvas');
+    el.className = 'seal__layer';
+    el.style.setProperty('--i', i);
+    host.append(el);
+    return { el, spin: layer.spin, path: new Path2D(layer.d), gradient: layer.gradient.map(Number), baked: 0 };
+  });
+
+  const paint = () => {
+    const size = host.clientWidth;
+    if (!size) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const px = Math.round(size * dpr);
+    const style = getComputedStyle(host);
+    const inkA = style.getPropertyValue('--iris-a').trim();
+    const inkB = style.getPropertyValue('--iris-b').trim();
+    const stroke = parseFloat(style.getPropertyValue('--stroke')) || 0.6;
+    const scale = px / 2000;
+    for (const ring of rings) {
+      const { el } = ring;
+      if (el.width !== px) { el.width = px; el.height = px; }
+      const ctx = el.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, px, px);
+      ctx.setTransform(scale, 0, 0, scale, px / 2, px / 2);
+      const a = (ring.baked * Math.PI) / 180;
+      const [x1, y1, x2, y2] = ring.gradient;
+      const rx = (x, y) => x * Math.cos(a) - y * Math.sin(a);
+      const ry = (x, y) => x * Math.sin(a) + y * Math.cos(a);
+      const g = ctx.createLinearGradient(rx(x1, y1), ry(x1, y1), rx(x2, y2), ry(x2, y2));
+      g.addColorStop(0, inkA);
+      g.addColorStop(1, inkB);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = (stroke * dpr) / scale;
+      ctx.lineJoin = 'round';
+      ctx.stroke(ring.path);
+    }
   };
+
+  const seal = { host, step, rings, paint };
+  seals.push(seal);
+  new ResizeObserver(paint).observe(host);
+  return seal;
 }
+
+const repaintSeals = () => seals.forEach((s) => s.paint());
 
 /* ---------- Hero seal: drag, momentum, lock into register ----------
    The outer ring tracks the pointer 1:1 from where it was grabbed. Inner
@@ -37,7 +70,8 @@ function drawSeal(host) {
    lines up again. */
 
 const DECAY = 0.997; // per ms, like scroll deceleration
-const FOLLOW = [0.07, 0.16, 0.27, 0.4]; // seconds, outer ring to centre
+// Spring response in seconds, outer ring to centre. 0 = glued to the pointer.
+const FOLLOW = [0, 0.16, 0.27, 0.4];
 
 function springStep(s, target, dt, response, damping) {
   const w = TAU / response;
@@ -51,23 +85,23 @@ const project = (velocity) => ((velocity / 1000) * DECAY) / (1 - DECAY);
 function initHeroSeal(host, seal) {
   const still = () => reducedMotion.matches;
   const master = { x: 0, v: 0 };
-  const rings = seal.layers.map((layer, i) => ({
-    ...layer,
-    response: FOLLOW[i] ?? 0.4,
-    x: still() ? 0 : (i % 2 ? 1 : -1) * (40 + i * 38),
-    v: 0,
-  }));
+  const { rings } = seal;
+  rings.forEach((ring, i) => {
+    ring.response = FOLLOW[i] ?? 0.4;
+    ring.x = still() ? 0 : (i % 2 ? 1 : -1) * (40 + i * 38);
+    ring.v = 0;
+  });
   let mode = still() ? 'rest' : 'intro';
   let target = 0;
   let drag = null;
-  let suppressClick = false;
+  let draggedAt = -Infinity; // when the last real drag (not a tap) ended
   let pointerType = '';
   let clicked = false;
   let raf = 0;
   let last = 0;
 
   const apply = () => {
-    for (const r of rings) r.el.style.transform = `rotate(${r.x.toFixed(3)}deg)`;
+    for (const r of rings) r.el.style.transform = `rotate(${(r.x - r.baked).toFixed(3)}deg)`;
   };
 
   const startSnap = () => {
@@ -82,11 +116,12 @@ function initHeroSeal(host, seal) {
     rings.every((r) => Math.abs(r.x - r.spin * master.x) < 0.02 && Math.abs(r.v) < 0.05);
 
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 1 / 30);
-    last = now;
-    const steps = Math.max(1, Math.ceil(dt * 240));
+    // A frame's timestamp can predate the event that woke the loop; never step backwards.
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 30);
+    last = Math.max(last, now);
+    const steps = Math.ceil(dt * 240);
     const h = dt / steps;
-    const slow = mode === 'intro' ? 4 : 1;
+    const intro = mode === 'intro';
 
     for (let i = 0; i < steps; i++) {
       if (mode === 'coast') {
@@ -102,8 +137,12 @@ function initHeroSeal(host, seal) {
         }
       }
       for (const r of rings) {
-        if (still()) { r.x = r.spin * master.x; r.v = 0; }
-        else springStep(r, r.spin * master.x, h, r.response * slow, 1);
+        if (still() || (!r.response && !intro)) {
+          r.x = r.spin * master.x;
+          r.v = r.spin * master.v;
+        } else {
+          springStep(r, r.spin * master.x, h, intro ? (r.response || 0.1) * 3 : r.response, 1);
+        }
       }
     }
     apply();
@@ -116,6 +155,11 @@ function initHeroSeal(host, seal) {
       for (const r of rings) { r.x = r.spin * master.x; r.v = 0; }
       master.v = 0;
       mode = 'rest';
+      const turns = master.x / seal.step;
+      if (Math.abs(turns - Math.round(turns)) < 1e-6) {
+        for (const r of rings) r.baked = r.x;
+        seal.paint();
+      }
       apply();
       return;
     }
@@ -132,7 +176,7 @@ function initHeroSeal(host, seal) {
 
   host.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
-    host.setPointerCapture(e.pointerId);
+    try { host.setPointerCapture(e.pointerId); } catch {}
     const box = host.getBoundingClientRect();
     drag = {
       id: e.pointerId,
@@ -172,7 +216,7 @@ function initHeroSeal(host, seal) {
     const start = history.find((p) => e.timeStamp - p.t < 100) ?? end;
     let velocity = end.t > start.t ? (end.x - start.x) / ((end.t - start.t) / 1000) : 0;
     if (e.timeStamp - end.t > 80) velocity = 0; // held still before letting go
-    suppressClick = moved > 6;
+    if (moved > 6) draggedAt = e.timeStamp;
     drag = null;
     if (still()) { mode = 'rest'; return; }
     master.v = Math.max(-2400, Math.min(2400, velocity));
@@ -183,8 +227,9 @@ function initHeroSeal(host, seal) {
   host.addEventListener('pointercancel', release);
 
   // A tap, Enter or Space gives it a flick.
-  host.addEventListener('click', () => {
-    if (suppressClick) { suppressClick = false; return; }
+  host.addEventListener('click', (e) => {
+    // The click that ends a drag is not a tap.
+    if (e.timeStamp - draggedAt < 400) return;
     if (still()) return;
     master.v += master.v < 0 ? -720 : 720;
     mode = 'coast';
@@ -203,13 +248,14 @@ function initTheme() {
   const isUV = () => (root.dataset.theme ? root.dataset.theme === 'uv' : dark.matches);
   const sync = () => button.setAttribute('aria-pressed', String(isUV()));
   sync();
-  dark.addEventListener('change', sync);
+  dark.addEventListener('change', () => { sync(); repaintSeals(); });
 
   button.addEventListener('click', () => {
     const next = isUV() ? 'paper' : 'uv';
     const commit = () => {
       root.dataset.theme = next;
       sync();
+      repaintSeals();
       try { localStorage.setItem('theme', next); } catch {}
     };
     if (!document.startViewTransition) { commit(); return; }
