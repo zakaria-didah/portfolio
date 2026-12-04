@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zakaria Didah, application security engineer</title>
+  <meta name="description" content="Zakaria Didah builds web services with the security designed in, then tests them the way an attacker would. Software engineering student at 1337 (42 Network), Morocco.">
+  <link rel="canonical" href="https://zakaria-didah.dev/">
+  <meta name="theme-color" content="#E7ECE7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110C22" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zakaria-didah.dev/">
+  <meta property="og:title" content="Zakaria Didah, application security engineer">
+  <meta property="og:description" content="Web services with the security designed in, tested the way an attacker would.">
+  <meta property="og:image" content="https://zakaria-didah.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      const t = localStorage.getItem('theme');
+      if (t === 'uv' || t === 'paper') document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar" data-scrolled="false">
+    <div class="bar__inner">
+      <a class="bar__home" href="#top">
+        <span class="seal seal--mark" data-seal="50fad398e3c6d2760c8b951b57a17f148d4c4bac4491c3da6331c6d26d0f08de" data-detail="0.22" aria-hidden="true"></span>
+        <span class="bar__name">Zakaria Didah</span>
+      </a>
+      <nav class="bar__nav" aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#hackathons">Hackathons</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="uv" type="button" aria-pressed="false" aria-label="UV light (dark theme)" title="Look at the page under UV light">
+        <span class="uv__lamp" aria-hidden="true"></span>UV
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="name">
+      <div class="hero__text">
+        <h1 id="name" class="display"><span>Zakaria</span> <span>Didah</span></h1>
+        <p class="hero__role">Application security engineer. Software engineering student at 1337&nbsp;(42&nbsp;Network), based in Safi, Morocco.</p>
+        <p class="lead">I ship containerized services with the security built in: access control, hardened Linux and Docker, CI/CD. Then I test them the way an attacker would, as I do at HackerOne and Hack The Box events.</p>
+        <div class="actions">
+          <a class="btn btn--solid" href="mailto:zakariadidah@gmail.com">Email me</a>
+          <a class="btn" href="zakaria-didah.pdf" download>Download résumé <span class="btn__note">PDF, 118&nbsp;KB</span></a>
+        </div>
+      </div>
+      <figure class="hero__seal">
+        <button class="seal seal--hero" type="button" data-seal="50fad398e3c6d2760c8b951b57a17f148d4c4bac4491c3da6331c6d26d0f08de" data-detail="1" aria-label="Spin the seal" aria-describedby="seal-caption"></button>
+        <figcaption id="seal-caption">Drawn from the SHA-256 of my name, <span class="hash">50fad398…</span> Give it a spin: the rings drift apart, then lock back into register.</figcaption>
+      </figure>
+    </section>
+
+    <div class="microprint" aria-hidden="true"></div>
+
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="section__head">
+        <h2 id="work-title">Work</h2>
+        <p>Client work, projects I keep running, and school work. Each seal is that project’s fingerprint, drawn from the hash of its name.</p>
+      </div>
+
+      <article class="project">
+        <span class="seal seal--project" data-seal="036531c82ddd35bfebc98b930a5013d768f99c98d4a6496d83a39fe4a624c47f" data-detail="0.5" aria-hidden="true"></span>
+        <div class="project__body">
+          <h3>RegWatch</h3>
+          <p class="project__summary">Watches government portals and legal gazettes, finds the amendments that touch OCP’s products, and raises alerts an expert can trust.</p>
+          <ul class="points">
+            <li>An autonomous pipeline that scrapes, normalizes and monitors policy changes across very different government sources.</li>
+            <li>An LLM engine that extracts what changed, matches it against product taxonomies, and cites the source of every alert: 100% citation traceability.</li>
+            <li>Human-in-the-loop review with uncertainty scoring and deduplication, so experts only see alerts worth their time.</li>
+          </ul>
+        </div>
+        <dl class="facts">
+          <div><dt>Role</dt><dd>Freelance software engineer</dd></div>
+          <div><dt>Client</dt><dd>OCP Nutricrops</dd></div>
+          <div><dt>When</dt><dd>Oct to Nov 2026</dd></div>
+          <div><dt>Stack</dt><dd>Python, FastAPI, LLM agents, PostgreSQL, Docker</dd></div>
+          <div><dt>Source</dt><dd>Private client work</dd></div>
+        </dl>
+      </article>
+
+      <div class="microprint microprint--soft" aria-hidden="true"></div>
+
+      <article class="project">
+        <span class="seal seal--project" data-seal="342f0b3ab7408d6a3642a5a72c85ff00c76e9e0c8e720febf98d809b24de741a" data-detail="0.5" aria-hidden="true"></span>
+        <div class="project__body">
+          <h3>MediFlow</h3>
+          <p class="project__summary">Turns doctor–patient conversations into structured medical notes, and keeps those records behind strict access control.</p>
+          <ul class="points">
+            <li>A speech-to-text pipeline that writes structured clinical notes from consultation audio.</li>
+            <li>A NestJS backend with role-based access control and JWT authentication protecting confidential patient records.</li>
+            <li>Real-time updates over Socket.io, with React Query caching to cut repeat fetches, in a TypeScript monorepo.</li>
+          </ul>
+        </div>
+        <dl class="facts">
+          <div><dt>Stack</dt><dd>NestJS, React 18, Prisma, MySQL, Socket.io, TypeScript</dd></div>
+          <div><dt>Live</dt><dd><a href="https://mediflow.zakaria-didah.dev">mediflow.zakaria-didah.dev</a></dd></div>
+        </dl>
+      </article>
+
+      <div class="microprint microprint--soft" aria-hidden="true"></div>
+
+      <article class="project">
+        <span class="seal seal--project" data-seal="97649cd3e04be71ca04b1a92e524899a3d591ac295360587d90be36497eaee59" data-detail="0.5" aria-hidden="true"></span>
+        <div class="project__body">
+          <h3>Exatorrent</h3>
+          <p class="project__summary">My fork of an open-source torrent client that streams video in the browser while the file is still downloading.</p>
+          <ul class="points">
+            <li>Sequential piece prioritization in the Go client, so playback can start mid-download.</li>
+            <li>Custom byte-range handlers that feed incomplete files to HTML5 players with little initial buffering.</li>
+            <li>Multi-stage Docker builds for the Go backend and Svelte client, deployed on AWS EC2 and Oracle Cloud.</li>
+          </ul>
+        </div>
+        <dl class="facts">
+          <div><dt>Stack</dt><dd>Go, Svelte, WebSockets, Docker, AWS</dd></div>
+          <div><dt>Live</dt><dd><a href="https://exatorrent.zakaria-didah.dev">exatorrent.zakaria-didah.dev</a></dd></div>
+        </dl>
+      </article>
+
+      <div class="microprint microprint--soft" aria-hidden="true"></div>
+
+      <article class="project">
+        <span class="seal seal--project" data-seal="9eb2210adf0652cc7e76f800aeb7936174e45a855c003715cfb32906305b3365" data-detail="0.5" aria-hidden="true"></span>
+        <div class="project__body">
+          <h3>ft_transcendence</h3>
+          <p class="project__summary">The final project of the 1337 core curriculum: a full-stack, real-time platform with live chat and user presence.</p>
+          <ul class="points">
+            <li>Sign-in through OAuth 2.0, with two-factor authentication on top.</li>
+            <li>A live chat engine and presence tracking that show who is online as it changes.</li>
+          </ul>
+        </div>
+        <dl class="facts">
+          <div><dt>Context</dt><dd>1337 core curriculum</dd></div>
+          <div><dt>Security</dt><dd>OAuth 2.0, 2FA</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <div class="microprint" aria-hidden="true"></div>
+
+    <section class="section" id="hackathons" aria-labelledby="hackathons-title">
+      <div class="section__head">
+        <h2 id="hackathons-title">Hackathons and certification</h2>
+        <p>Where I practice the attacker’s side, on live targets and timed challenges.</p>
+      </div>
+      <ol class="record">
+        <li>
+          <time datetime="2025-11">Nov 2025</time>
+          <div>
+            <h3>NullHat</h3>
+            <p class="record__host">A hacking event hosted by HackerOne</p>
+            <p>Hunted and reported web vulnerabilities on live, in-scope targets under HackerOne’s disclosure rules.</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2025-01">Jan 2025</time>
+          <div>
+            <h3>International Cybersecurity Hackathon</h3>
+            <p class="record__host">42 Germany and 1337 Morocco, sponsored by Hack The Box</p>
+            <p>Solved offensive security challenges on Hack The Box with a cross-campus team of 42 Network students.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="certificate">
+        <span class="seal seal--cert" data-seal="50fad398e3c6d2760c8b951b57a17f148d4c4bac4491c3da6331c6d26d0f08de" data-detail="0.3" aria-hidden="true"></span>
+        <p><strong>Google Cybersecurity Professional Certificate (V2)</strong> Issued through Coursera.</p>
+      </div>
+    </section>
+
+    <div class="microprint" aria-hidden="true"></div>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="section__head">
+        <h2 id="skills-title">Skills</h2>
+      </div>
+      <div class="skills">
+        <div>
+          <h3>Security</h3>
+          <p>OWASP Top 10, bug bounty, CTF, OAuth 2.0, JWT, 2FA, RBAC, network security</p>
+        </div>
+        <div>
+          <h3>DevOps and systems</h3>
+          <p>Linux and POSIX, Docker, CI/CD, Git, AWS EC2, Oracle Cloud, Caddy, Cloudflare Tunnels</p>
+        </div>
+        <div>
+          <h3>Languages</h3>
+          <p>C and C++, Go, Python, TypeScript, Java, Bash, SQL</p>
+        </div>
+        <div>
+          <h3>Software development</h3>
+          <p>REST APIs, microservices, FastAPI, NestJS, React 18, Prisma, Svelte, WebSockets</p>
+        </div>
+      </div>
+      <div class="education">
+        <h3>Education</h3>
+        <p>Software engineering student at 1337 Coding School, UM6P (42 Network), Ben Guerir, since 2024. A peer-to-peer, project-based core curriculum in C, C++98 and Unix systems.</p>
+      </div>
+    </section>
+
+    <div class="microprint" aria-hidden="true"></div>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p>Email is the best way to reach me.</p>
+      <a class="contact__email" href="mailto:zakariadidah@gmail.com">zakariadidah@<wbr>gmail.com</a>
+      <ul class="contact__links">
+        <li><a href="https://github.com/zakaria-didah">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/zakaria-didah/">LinkedIn</a></li>
+        <li><a href="zakaria-didah.pdf" download>Résumé (PDF)</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="microprint" aria-hidden="true"></div>
+    <p>Zakaria Didah, Safi, Morocco. Set in Archivo and Newsreader. The seals are generated in your browser from SHA-256 digests, and every rule on this page is microprint: zoom in.</p>
+  </footer>
+</body>
+</html>
