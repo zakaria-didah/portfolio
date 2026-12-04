@@ -246,7 +246,13 @@ function initTheme() {
   const button = document.querySelector('.uv');
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const isUV = () => (root.dataset.theme ? root.dataset.theme === 'uv' : dark.matches);
-  const sync = () => button.setAttribute('aria-pressed', String(isUV()));
+  const sync = () => {
+    const uv = isUV();
+    button.setAttribute('aria-pressed', String(uv));
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      meta.content = uv ? '#110C22' : '#E7ECE7';
+    }
+  };
   sync();
   dark.addEventListener('change', () => { sync(); repaintSeals(); });
 

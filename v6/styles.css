@@ -80,6 +80,7 @@ html {
 body {
   position: relative;
   margin: 0;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
@@ -99,8 +100,10 @@ body {
 
 ::selection { background: var(--iris-b); color: var(--paper); }
 
-h1, h2, h3 { margin: 0; font-weight: 500; }
+h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
 p { margin: 0; }
+p, li { text-wrap: pretty; }
+a, button { touch-action: manipulation; }
 .nowrap { white-space: nowrap; }
 
 a {
@@ -139,7 +142,7 @@ main, .footer { position: relative; z-index: 1; }
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  padding-top: env(safe-area-inset-top);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .bar::before,
