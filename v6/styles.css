@@ -288,11 +288,11 @@ main, .footer { position: relative; z-index: 1; }
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 2rem;
-  max-width: var(--max);
   min-height: min(100svh, 64rem);
-  margin-inline: auto;
-  padding: calc(var(--bar-h) + clamp(1rem, 4vh, 3rem)) var(--gutter) clamp(3rem, 8vh, 6rem);
-  /* The seal bleeds off the right edge; clip it here so it never widens the page. */
+  /* Full-bleed box with centred content, so the seal can run off the
+     viewport edge and be clipped there without ever widening the page. */
+  padding-block: calc(var(--bar-h) + clamp(1rem, 4vh, 3rem)) clamp(3rem, 8vh, 6rem);
+  padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
   overflow-x: clip;
 }
 
