@@ -217,6 +217,11 @@
     height: 100dvh;
   }
 
+  /* The seam runs across on phones: the light moves up into the AI half
+     and down into the glaze half */
+  html[data-route="entry"] .atmos > .atmos__glow { --shift-x: 0px; --shift-y: -10vh; }
+  html[data-route="entry"] .side--classic .atmos__glow { --shift-x: 0px; --shift-y: 36vh; }
+
   .side__inner {
     width: min(340px, 86vw);
     transform: translate(-50%, -50%);
