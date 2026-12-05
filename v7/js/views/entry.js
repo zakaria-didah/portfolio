@@ -7,7 +7,6 @@ import { Spring, clamp, reducedMotion } from '../lib/spring.js';
 const LEAN = 0.07;
 
 export function createEntry(view, { orb }) {
-  const split = view.querySelector('.split');
   const slot = view.querySelector('[data-orb-slot="entry"]');
   const sides = [...view.querySelectorAll('[data-side]')];
 
@@ -19,7 +18,7 @@ export function createEntry(view, { orb }) {
     damping: 1,
     response: 0.55,
     precision: 0.0005,
-    onUpdate: (v) => split.style.setProperty('--split', clamp(v).toFixed(4)),
+    onUpdate: (v) => view.style.setProperty('--split', clamp(v).toFixed(4)),
   });
 
   function lean(side) {
