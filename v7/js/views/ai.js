@@ -2,9 +2,9 @@
 // list. It survives a reload (sessionStorage) and is gone when the tab closes.
 
 import { streamReply, transcribe, VoiceUnavailable } from '../api/client.js';
-import { starters } from '../data/persona.js';
+import { starterCards } from '../data/persona.js';
 import { createComposer } from '../chat/composer.js';
-import { userMessage, assistantMessage, h } from '../chat/render.js';
+import { userMessage, assistantMessage, h, safeUrl } from '../chat/render.js';
 import { createLightbox } from '../chat/lightbox.js';
 import { listen, voiceInput } from '../voice/listen.js';
 import { createSpeaker, canSpeak } from '../voice/speak.js';
@@ -12,12 +12,13 @@ import { tick, reducedMotion } from '../lib/spring.js';
 
 const STORE = 'zd:chat';
 const VOICE_PREF = 'zd:voice-replies';
-const DEFAULT_NOTE = 'An AI speaking for me, built from my résumé and notes. It can get things wrong.';
+const DEFAULT_NOTE = 'An AI version of me, built from my résumé. It can get things wrong.';
 
 export function createChat(view, { orb }) {
   const scroller = view.querySelector('[data-scroll]');
   const thread = view.querySelector('[data-thread]');
   const chips = view.querySelector('[data-chips]');
+  const startersEl = view.querySelector('[data-starters]');
   const bottom = view.querySelector('[data-bottom]');
   const notice = view.querySelector('[data-notice]');
   const ambient = view.querySelector('.ai__ambient');
@@ -25,6 +26,7 @@ export function createChat(view, { orb }) {
   const dockSlot = document.querySelector('[data-orb-slot="dock"]');
   const restartBtn = document.querySelector('[data-action="restart"]');
   const voiceBtn = document.querySelector('[data-action="voice-replies"]');
+  const confirmPop = document.getElementById('restart-confirm');
   const lightbox = createLightbox(document.querySelector('[data-lightbox]'));
   const speaker = createSpeaker();
 
@@ -35,6 +37,7 @@ export function createChat(view, { orb }) {
   let active = false;
   let noteTimer = 0;
   let voiceReplies = localStorage.getItem(VOICE_PREF) !== 'off';
+  let clearing = null; // finishes a Start over that is still animating
 
   const composer = createComposer(view.querySelector('[data-composer]'), {
     onSubmit: (text) => send(text, 'text'),
@@ -90,7 +93,17 @@ export function createChat(view, { orb }) {
 
   function setChips(list) {
     chips.replaceChildren(...list.map((text, i) =>
-      h('button', { class: 'chip', type: 'button', style: { '--i': String(i) }, onclick: () => send(text, 'text') }, text)));
+      h('button', { class: 'chip glass', type: 'button', style: { '--i': String(i) }, onclick: () => send(text, 'text') }, text)));
+  }
+
+  // Ways to start: glass cards under the greeting, each with a photo peeking out.
+  function renderStarters() {
+    startersEl.replaceChildren(...starterCards.map((card, i) => {
+      const src = safeUrl(card.photo?.src, { allowMail: false });
+      return h('button', { class: 'starter glass', type: 'button', style: { '--i': String(i) }, onclick: () => send(card.text, 'text') },
+        h('span', { class: 'starter__text' }, card.text),
+        src ? h('span', { class: 'starter__photo', 'aria-hidden': 'true' }, h('img', { src, alt: '', loading: 'lazy', decoding: 'async' })) : null);
+    }));
   }
 
   function note(text, alert = false) {
@@ -118,13 +131,14 @@ export function createChat(view, { orb }) {
     try { sessionStorage.setItem(STORE, JSON.stringify(messages)); } catch { /* private mode */ }
   };
 
-  const openPhoto = (items, index, thumbs) => lightbox.open(items, index, thumbs);
+  const openPhoto = (items, index, thumbs, options) => lightbox.open(items, index, thumbs, options);
 
   // ------------------------------------------------------------ conversation
 
   function send(text, via) {
     text = text.trim();
     if (!text) return;
+    clearing?.();
     streaming?.abort();
     stopSpeaking();
     activate();
@@ -212,24 +226,68 @@ export function createChat(view, { orb }) {
       requestAnimationFrame(() => toEnd());
     } else {
       setChat('empty');
-      setChips(starters);
+      setChips([]);
     }
   }
 
+  // Start over: the conversation folds up into the docked orb, then the orb
+  // carries it back to the middle and the greeting returns.
   function restart() {
     streaming?.abort();
     cancelVoice();
     stopSpeaking();
     messages = [];
     persist();
-    thread.replaceChildren();
-    setChat('empty');
+    anchor = null;
     restartBtn.hidden = true;
-    setChips(starters);
+    setChips([]);
     note(null);
-    scroller.scrollTop = 0;
-    if (active) orb.dock(heroSlot);
-    syncOrb();
+
+    let timer = 0;
+    const finish = () => {
+      clearTimeout(timer);
+      clearing = null;
+      delete view.dataset.clearing;
+      thread.replaceChildren();
+      thread.style.transformOrigin = '';
+      setChat('empty');
+      renderStarters();
+      scroller.scrollTop = 0;
+      if (active) orb.dock(heroSlot);
+      syncOrb();
+      if (active) view.querySelector('#ai-title').focus({ preventScroll: true });
+    };
+
+    if (!active || reducedMotion.matches || !thread.childElementCount) return finish();
+    const dock = dockSlot.getBoundingClientRect();
+    const box = thread.getBoundingClientRect();
+    thread.style.transformOrigin = `${dock.left + dock.width / 2 - box.left}px ${dock.top + dock.height / 2 - box.top}px`;
+    view.dataset.clearing = '';
+    clearing = finish;
+    timer = setTimeout(finish, 360);
+  }
+
+  // The confirm grows out of the Start over button and sits just under it.
+  confirmPop.addEventListener('beforetoggle', (e) => {
+    if (e.newState !== 'open') return;
+    const r = restartBtn.getBoundingClientRect();
+    const right = Math.max(12, innerWidth - r.right);
+    confirmPop.style.setProperty('--top', `${r.bottom + 10}px`);
+    confirmPop.style.setProperty('--right', `${right}px`);
+    confirmPop.style.transformOrigin = `calc(100% - ${innerWidth - right - (r.left + r.width / 2)}px) -10px`;
+  });
+  confirmPop.addEventListener('toggle', (e) => {
+    if (e.newState === 'open') confirmPop.querySelector('[data-confirm-cancel]').focus();
+  });
+  confirmPop.querySelector('[data-confirm-restart]').addEventListener('click', () => {
+    confirmPop.hidePopover();
+    restart();
+  });
+  // Browsers without popovers fall back to a plain confirm.
+  if (!('popover' in HTMLElement.prototype)) {
+    restartBtn.addEventListener('click', () => {
+      if (window.confirm('Start over? This clears our conversation.')) restart();
+    });
   }
 
   // ------------------------------------------------------------ spoken replies
@@ -349,7 +407,7 @@ export function createChat(view, { orb }) {
 
   // ------------------------------------------------------------ wiring
 
-  restartBtn.addEventListener('click', restart);
+  renderStarters();
   restore();
 
   return {
@@ -362,6 +420,8 @@ export function createChat(view, { orb }) {
 
     leave() {
       active = false;
+      if (confirmPop.matches(':popover-open')) confirmPop.hidePopover();
+      clearing?.();
       cancelVoice();
       stopSpeaking();
       orb.setLevelSource(null);

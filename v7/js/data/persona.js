@@ -112,12 +112,16 @@ const links = {
   resume: { label: 'Résumé', value: 'PDF, 118 KB', href: 'zakaria-didah.pdf', icon: 'doc', download: true },
 };
 
-export const starters = [
-  'What do you build?',
-  'Show me a hackathon you went to',
-  'What do you do in security?',
-  'What’s your stack?',
+// The ways to start, shown as cards under the greeting. Each carries a
+// photo that peeks out of its corner.
+export const starterCards = [
+  { text: 'What do you build?', photo: covers.exatorrent },
+  { text: 'Show me a hackathon you went to', photo: media.nullhat[0] },
+  { text: 'What do you do in security?', photo: media.htb[2] },
+  { text: 'What’s your stack?', photo: covers.transcendence },
 ];
+
+export const starters = starterCards.map((s) => s.text);
 
 // Intent routing for the mock. `names` are strong signals (weight 3),
 // `words` weaker ones (weight 1). Multi-word entries match as phrases.
