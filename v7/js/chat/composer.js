@@ -99,8 +99,7 @@ export function createComposer(form, { onSubmit, onMic, onCancelVoice, onStop })
     },
 
     setHeard(text, isSpeech) {
-      // Keep the end of long transcripts visible.
-      heard.textContent = text.length > 80 ? `…${text.slice(-79)}` : text;
+      heard.textContent = text;
       heard.toggleAttribute('data-heard', Boolean(isSpeech));
     },
 

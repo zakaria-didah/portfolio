@@ -529,16 +529,21 @@
 
 .voice__wave { flex: none; width: 92px; height: 28px; }
 
+/* A live transcript shows its newest words: it overflows to the left, fading out */
 .voice__text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  justify-content: flex-end;
   overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--night-muted);
 }
 
-.voice__text[data-heard] { color: var(--night-ink); }
+.voice__text[data-heard] {
+  color: var(--night-ink);
+  mask-image: linear-gradient(90deg, transparent, #000 28px);
+}
 
 .composer:not([data-voice="idle"]) .composer__input { display: none; }
 .composer:not([data-voice="idle"]) .voice { display: flex; }
