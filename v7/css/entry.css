@@ -1,0 +1,257 @@
+/* ---------------------------------------------------------------
+   Entry: the screen splits into the two modes' materials.
+   Night on the left (AI), lit by the shared atmosphere; glaze on the
+   right (Classic). Each side holds one glass card.
+   --split (0..1) is the AI side's share, driven by a spring, and is set
+   on the view so the title copies can clip to the seam too.
+   --------------------------------------------------------------- */
+.view--entry { background: transparent; }
+
+.split {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: calc(var(--split, 0.5) * 100%) 1fr;
+}
+
+.side {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: block;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.side--ai { color: var(--night-ink); }
+.side--classic { background: var(--glaze); color: var(--cobalt); }
+
+/* The glaze light is pinned to the viewport's right edge, so the seam
+   reveals it rather than squeezing it. */
+.side--classic .atmos--glaze {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100vw;
+}
+
+/* Content keeps a fixed width and stays centered in its side, so it
+   slides with the seam instead of reflowing. */
+.side__inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(400px, 38vw);
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -47%);
+}
+
+/* The orb hangs over the top edge of its card, lighting the glass from above */
+.orb-slot--entry {
+  position: relative;
+  z-index: 1;
+  width: clamp(120px, 14vw, 168px);
+  height: clamp(120px, 14vw, 168px);
+  margin-bottom: calc(clamp(120px, 14vw, 168px) * -0.3);
+}
+
+.side__card {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: calc(clamp(120px, 14vw, 168px) * 0.3 + 26px) 32px 32px;
+  border-radius: 32px;
+  text-align: center;
+}
+
+.side--classic .side__card { padding-top: 28px; }
+
+/* Hovering a side lifts its card toward you; pressing settles it back */
+@media (hover: hover) {
+  .side:hover .side__card {
+    transform: translateY(-4px);
+    background: var(--glass-fill-hi);
+    box-shadow: var(--glass-depth-hi);
+  }
+  .side:hover .side__card::after { opacity: 1; }
+}
+
+.side:active .side__card {
+  transform: translateY(-1px) scale(0.985);
+  transition: transform 0.1s ease-out;
+}
+
+.side:focus-visible .side__card { outline: 2px solid currentColor; outline-offset: 6px; }
+
+.side__label {
+  font: 600 clamp(2rem, 3.2vw, 2.625rem)/1.04 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.side--classic .side__label {
+  font: 450 clamp(2rem, 3.2vw, 2.625rem)/1.08 var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+.side__desc {
+  max-width: 30ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Text on glass gets a little more contrast than flat gray */
+.side--ai .side__desc { color: #b3b9cb; }
+.side--classic .side__desc { color: #46518a; font-family: var(--font-serif); font-size: 0.9688rem; line-height: 1.6; }
+
+/* A small table of contents: what the reading side actually holds */
+.side__contents {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 2px 0 18px;
+  border-bottom: 1px solid rgb(29 51 196 / 0.16);
+  font: 400 0.875rem/1.35 var(--font-serif);
+  text-align: left;
+  color: #3b4785;
+}
+
+.side__contents span {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 12px;
+}
+
+.side__contents b { font-weight: 600; color: var(--cobalt); }
+
+/* The title and hint straddle the seam: each copy is clipped to its side */
+.entry__title,
+.entry__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.seam-copy {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+.seam-copy--night {
+  color: #fff;
+  clip-path: inset(0 calc((1 - var(--split, 0.5)) * 100%) 0 0);
+}
+
+.seam-copy--glaze {
+  position: absolute;
+  inset: 0;
+  color: var(--glaze-ink);
+  clip-path: inset(0 0 0 calc(var(--split, 0.5) * 100%));
+}
+
+.entry__title {
+  top: calc(env(safe-area-inset-top) + clamp(28px, 7vh, 64px));
+  font: 600 1.0625rem/1.2 var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+.entry__title .seam-copy span {
+  font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.2 var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.entry__title .seam-copy--glaze span { color: var(--cobalt); }
+
+.entry__hint {
+  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  font-size: 0.8125rem;
+  letter-spacing: 0.005em;
+}
+
+.entry__hint .seam-copy--night { color: rgb(236 239 246 / 0.6); }
+.entry__hint .seam-copy--glaze { color: rgb(25 33 63 / 0.6); }
+
+/* Arrival: the cards and words settle in after the seam opens (one orchestrated moment) */
+.view--entry .side__card,
+.view--entry .entry__title,
+.view--entry .entry__hint {
+  transition:
+    opacity 0.6s var(--ease-out), translate 0.8s var(--ease-out),
+    transform 0.56s var(--spring), background-color 0.25s, box-shadow 0.3s var(--ease-out);
+}
+
+.view--entry[data-intro] .side__card,
+.view--entry[data-intro] .entry__title,
+.view--entry[data-intro] .entry__hint {
+  opacity: 0;
+  translate: 0 14px;
+  transition: none;
+}
+
+.view--entry[data-state="holding"] .entry__title,
+.view--entry[data-state="holding"] .entry__hint {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Phones: stack the sides, AI on top */
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: 1fr;
+    grid-template-rows: calc(var(--split, 0.5) * 100%) 1fr;
+  }
+
+  .side--classic .atmos--glaze {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 100dvh;
+  }
+
+  /* The seam runs across on phones: the light moves up into the AI half
+     and down into the glaze half */
+  html[data-route="entry"] .atmos > .atmos__glow { --shift-x: 0px; --shift-y: -10vh; }
+  html[data-route="entry"] .side--classic .atmos__glow { --shift-x: 0px; --shift-y: 36vh; }
+
+  .side__inner {
+    width: min(340px, 86vw);
+    transform: translate(-50%, -50%);
+  }
+
+  .side--ai .side__inner { top: calc(50% + 34px); }
+
+  .orb-slot--entry { width: 88px; height: 88px; margin-bottom: -26px; }
+  .side__card { gap: 8px; padding: 40px 22px 22px; border-radius: 26px; }
+  .side--classic .side__card { padding-top: 22px; }
+  .side__label,
+  .side--classic .side__label { font-size: 1.75rem; }
+  .side__desc { font-size: 0.9375rem; }
+  .side__contents { display: none; }
+
+  /* The seam runs across on phones, so the title sits wholly in the night half */
+  .seam-copy--night { clip-path: none; }
+  .seam-copy--glaze { display: none; }
+  .entry__title { top: calc(env(safe-area-inset-top) + 20px); }
+  .entry__title .seam-copy span { font-size: 1.25rem; }
+  .entry__hint { display: none; }
+}
+
+@media (max-width: 720px) and (max-height: 640px) {
+  .side__desc { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view--entry .side__card,
+  .view--entry .entry__title,
+  .view--entry .entry__hint { transition: opacity 0.3s; translate: none; }
+  .side:hover .side__card { transform: none; }
+}
