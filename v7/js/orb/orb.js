@@ -159,6 +159,8 @@ export function createOrb(el) {
     setMode(next) {
       mode = PALETTES[next] ? next : 'idle';
       el.dataset.mode = mode;
+      // The room light follows the orb (see .atmos in base.css).
+      document.documentElement.dataset.mood = mode;
     },
 
     /** fn() returns a 0..1 level each frame, or pass null to go quiet. */

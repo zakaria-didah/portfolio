@@ -7,8 +7,10 @@ export function createSwitch(nav) {
   const options = [...nav.querySelectorAll('[data-mode]')];
   let mode = null;
 
+  // While it travels the thumb stretches a little, like a drop of liquid.
   const apply = () => {
-    thumb.style.transform = `translateX(${x.value}px)`;
+    const speed = Math.min(Math.abs(x.velocity) / 2400, 1);
+    thumb.style.transform = `translateX(${x.value}px) scale(${(1 + speed * 0.1).toFixed(3)}, ${(1 - speed * 0.12).toFixed(3)})`;
     thumb.style.width = `${w.value}px`;
   };
   const x = new Spring({ damping: 0.86, response: 0.38, precision: 0.1, onUpdate: apply });
