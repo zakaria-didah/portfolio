@@ -68,6 +68,7 @@ export function createChat(view, { orb }) {
 
   new ResizeObserver(() => {
     scroller.style.setProperty('--bottom-h', `${bottom.offsetHeight + 12}px`);
+    follow();
   }).observe(bottom);
 
   const toEnd = () => scroller.scrollTo({ top: scroller.scrollHeight });
@@ -178,10 +179,7 @@ export function createChat(view, { orb }) {
     if (!streaming) setChips(failed ? [] : out.suggestions);
     syncOrb();
     // The Listen row and new chips change the layout; settle once more.
-    requestAnimationFrame(() => {
-      follow();
-      if (!streaming) anchor = null;
-    });
+    requestAnimationFrame(() => follow());
   }
 
   function restore() {
