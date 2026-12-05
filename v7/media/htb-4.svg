@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f8f86"/><stop offset="1" stop-color="#7b5cff"/></linearGradient>
+<radialGradient id="r1"><stop offset="0" stop-color="#1fcfc1" stop-opacity=".75"/><stop offset="1" stop-color="#1fcfc1" stop-opacity="0"/></radialGradient>
+<radialGradient id="r2"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+</defs>
+<rect width="900" height="1200" fill="url(#g)"/>
+<circle cx="648" cy="360" r="558" fill="url(#r1)"/>
+<circle cx="216" cy="264" r="360" fill="url(#r2)"/>
+<rect width="900" height="1200" fill="url(#v)"/>
+<g fill="#fff" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<text x="54" y="1099.5" font-size="31" font-weight="600" opacity=".95">Photo placeholder</text>
+<text x="54" y="1146" font-size="25" opacity=".7">Replace media/htb-4.svg with a real photo</text>
+</g>
+</svg>
