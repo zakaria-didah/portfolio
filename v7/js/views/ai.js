@@ -103,9 +103,15 @@ export function createChat(view, { orb }) {
 
   function activate() {
     if (view.dataset.chat === 'active') return;
-    view.dataset.chat = 'active';
+    setChat('active');
     restartBtn.hidden = false;
     if (active) orb.dock(dockSlot);
+  }
+
+  // Mirrored on <html> so the shared top bar can react to it.
+  function setChat(state) {
+    view.dataset.chat = state;
+    document.documentElement.dataset.chat = state;
   }
 
   const persist = () => {
@@ -200,11 +206,12 @@ export function createChat(view, { orb }) {
     }
     const last = messages.at(-1);
     if (messages.length) {
-      view.dataset.chat = 'active';
+      setChat('active');
       restartBtn.hidden = false;
       setChips(last?.role === 'assistant' ? last.suggestions ?? [] : []);
       requestAnimationFrame(() => toEnd());
     } else {
+      setChat('empty');
       setChips(starters);
     }
   }
@@ -216,7 +223,7 @@ export function createChat(view, { orb }) {
     messages = [];
     persist();
     thread.replaceChildren();
-    view.dataset.chat = 'empty';
+    setChat('empty');
     restartBtn.hidden = true;
     setChips(starters);
     note(null);

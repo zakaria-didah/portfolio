@@ -23,7 +23,10 @@
     <a class="bar__name" href="#/">Zakaria Didah</a>
     <div class="bar__dock"><span class="orb-slot orb-slot--dock" data-orb-slot="dock"></span></div>
     <div class="bar__tools">
-      <button class="tool" type="button" data-action="restart" hidden>Start over</button>
+      <button class="tool tool--restart" type="button" data-action="restart" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path d="M4.5 4.5v4h4" /></svg>
+        <span class="tool__text">Start over</span>
+      </button>
       <button class="tool tool--icon" type="button" data-action="voice-replies" aria-pressed="true" aria-label="Spoken replies" title="Read replies aloud when you ask by voice">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" /><path class="tool__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="tool__mute" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
       </button>

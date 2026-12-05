@@ -190,6 +190,7 @@ html[data-route="entry"] .bar {
 .tool[hidden] { display: none; }
 
 .tool--icon { width: 36px; padding: 0; display: grid; place-items: center; }
+.tool--restart svg { display: none; width: 19px; height: 19px; }
 .tool--icon svg { width: 20px; height: 20px; }
 .tool .tool__mute { display: none; }
 .tool[aria-pressed="false"] .tool__mute { display: inline; }
@@ -306,14 +307,31 @@ html[data-route="classic"] .switch__dot { background: none; }
   html[data-route="classic"] { --muted: #2c3566; --line: rgb(29 51 196 / 0.5); }
 }
 
+/* Phones: the docked orb leads the bar, and Start over becomes an icon */
 @media (max-width: 560px) {
   :root { --bar-h: 56px; }
-  .bar { gap: 6px; padding-left: max(16px, env(safe-area-inset-left)); }
-  .bar__name { font-size: 0.9375rem; }
+  .bar {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .bar__dock { order: -1; width: 34px; height: 34px; }
+  .orb-slot--dock { width: 30px; height: 30px; }
+  html:not([data-route="ai"]) .bar__dock,
+  html[data-chat="empty"] .bar__dock { display: none; }
+  .bar__name { font-size: 0.9375rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .bar__tools { gap: 2px; }
   .switch__opt { padding: 0 11px; }
-  .tool:not(.tool--icon) { padding: 0 10px; }
-}
-
-@media (max-width: 400px) {
-  .bar__name { max-width: 4.2em; overflow: hidden; text-overflow: clip; }
+  .tool--restart { width: 36px; padding: 0; display: grid; place-items: center; }
+  .tool--restart[hidden] { display: none; }
+  .tool--restart svg { display: block; }
+  .tool--restart .tool__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
