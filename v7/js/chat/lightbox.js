@@ -17,6 +17,7 @@ export function createLightbox(dialog) {
   let from = null;
   let closing = false;
   let hidden = null;
+  let onIndex = null; // keeps the thumbnails in step, e.g. a photo stack
 
   const progress = new Spring({ damping: 0.88, response: 0.42, precision: 0.0005, onUpdate: apply });
   const drag = new Spring({ damping: 0.9, response: 0.3, precision: 0.1, onUpdate: apply });
@@ -78,6 +79,7 @@ export function createLightbox(dialog) {
     img.alt = item.alt ?? '';
     caption.textContent = item.caption ?? '';
     count.textContent = items.length > 1 ? `${index + 1} of ${items.length}` : '';
+    onIndex?.(index);
     layout();
     apply();
   }
@@ -170,10 +172,11 @@ export function createLightbox(dialog) {
   addEventListener('resize', () => { if (dialog.open) { layout(); apply(); } });
 
   return {
-    open(list, i = 0, thumbEls = []) {
+    open(list, i = 0, thumbEls = [], options = {}) {
       if (!list.length) return;
       items = list;
       thumbs = thumbEls;
+      onIndex = options.onIndex ?? null;
       closing = false;
       dialog.toggleAttribute('data-single', list.length < 2);
       dialog.showModal();

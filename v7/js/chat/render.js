@@ -1,6 +1,8 @@
 // Builds messages and their media blocks. Everything from the backend is
 // treated as untrusted: text goes in as text, URLs are checked.
 
+import { photoStack, carousel } from './media.js';
+
 const ICONS = {
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5 12 13l7.5-5.5"/>',
   code: '<path d="M9 7.5 4.5 12 9 16.5M15 7.5l4.5 4.5-4.5 4.5"/>',
@@ -51,7 +53,7 @@ const isExternal = (href) => /^https?:/i.test(href) && new URL(href).origin !== 
 
 export function userMessage({ text, via }) {
   return h('li', { class: 'msg msg--user' },
-    h('p', { class: 'msg__bubble' }, text),
+    h('p', { class: 'msg__bubble glass' }, text),
     via === 'voice' ? h('span', { class: 'msg__via' }, icon('mic'), 'Spoken') : null,
   );
 }
@@ -105,7 +107,7 @@ export function assistantMessage({ onPhoto }) {
 
     /** Adds the Listen control and returns it. */
     actions() {
-      const button = h('button', { class: 'listen', type: 'button', 'aria-pressed': 'false' },
+      const button = h('button', { class: 'listen glass', type: 'button', 'aria-pressed': 'false' },
         h('span', { class: 'listen__bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i')),
         h('span', { class: 'listen__label' }, 'Listen'),
       );
@@ -144,31 +146,22 @@ function photoImg(item, sizes) {
 function gallery({ title, items = [] }, onPhoto) {
   const photos = items.filter((i) => safeUrl(i.src, { allowMail: false }));
   if (!photos.length) return null;
-  const n = photos.length;
-  const imgs = [];
-  const grid = h('div', { class: 'gallery__grid' });
-
-  photos.forEach((item, i) => {
-    const img = photoImg(item);
-    imgs.push(img);
-    const label = n > 1 ? `Open photo ${i + 1} of ${n}: ${item.alt ?? ''}` : `Open photo: ${item.alt ?? ''}`;
-    const button = h('button', { class: 'gallery__item', type: 'button', 'aria-label': label, onclick: () => onPhoto(photos, i, imgs) }, img);
-    if (n > 4 && i === 3) button.append(h('span', { class: 'gallery__more', 'aria-hidden': 'true' }, `+${n - 4}`));
-    grid.append(button);
+  const imgs = photos.map((item) => photoImg(item));
+  return photoStack({
+    photos,
+    imgs,
+    title,
+    onOpen: (index, options) => onPhoto(photos, index, imgs, options),
   });
-
-  const count = n >= 4 ? 'many' : String(n);
-  const style = n === 1 && photos[0].w && photos[0].h ? { '--ar': String(photos[0].w / photos[0].h) } : undefined;
-  return h('figure', { class: 'gallery', 'data-count': count, style }, grid, title ? h('figcaption', {}, title) : null);
 }
 
 function cards({ items = [] }, onPhoto) {
   if (!items.length) return null;
-  return h('div', { class: 'cards', 'data-count': String(items.length), role: items.length > 1 ? 'list' : null },
-    items.map((c) => card(c, onPhoto, items.length > 1)));
+  const label = items.every((c) => c.kind === 'event') ? 'Events' : 'Projects';
+  return carousel(items.map((c) => card(c, onPhoto)), { label });
 }
 
-function card(c, onPhoto, inList) {
+function card(c, onPhoto) {
   let media = null;
   if (c.cover) {
     const img = photoImg(c.cover);
@@ -182,7 +175,7 @@ function card(c, onPhoto, inList) {
     return h('a', { class: 'card__link', href, target: ext ? '_blank' : null, rel: ext ? 'noopener noreferrer' : null }, l.label, ext ? icon('external') : null);
   });
 
-  return h('article', { class: `card card--${c.kind ?? 'project'}`, role: inList ? 'listitem' : null },
+  return h('article', { class: `card card--${c.kind ?? 'project'} glass` },
     media,
     h('div', { class: 'card__body' },
       h('h3', { class: 'card__title' }, c.title ?? ''),
@@ -195,7 +188,7 @@ function card(c, onPhoto, inList) {
 
 function facts({ title, rows = [] }) {
   if (!rows.length) return null;
-  return h('section', { class: 'facts', 'aria-label': title ?? null },
+  return h('section', { class: 'facts glass', 'aria-label': title ?? null },
     title ? h('p', { class: 'facts__title' }, title) : null,
     h('dl', {}, rows.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))),
   );
@@ -217,5 +210,5 @@ function links({ items = [] }) {
     icon(l.download ? 'download' : ext ? 'external' : 'chevron', 'links__go'));
   }).filter(Boolean);
   if (!rows.length) return null;
-  return h('nav', { class: 'links', 'aria-label': 'Links' }, rows);
+  return h('nav', { class: 'links glass', 'aria-label': 'Links' }, rows);
 }
