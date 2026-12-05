@@ -1,0 +1,86 @@
+/* ---------------------------------------------------------------
+   Classic mode (placeholder until the full portfolio is built)
+   --------------------------------------------------------------- */
+.view--classic {
+  background: var(--glaze);
+  color: var(--glaze-ink);
+  overflow-y: auto;
+}
+
+.classic {
+  min-height: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + var(--bar-h) + 10vh) var(--pad-x) 64px;
+  display: grid;
+  align-content: center;
+  gap: 22px;
+}
+
+.classic__name {
+  font: 450 clamp(2.75rem, 7vw, 4.5rem)/1 var(--font-serif);
+  letter-spacing: -0.035em;
+  color: var(--cobalt);
+}
+
+.classic__role {
+  font: 400 1.25rem/1.45 var(--font-serif);
+  max-width: 32ch;
+  text-wrap: pretty;
+}
+
+.classic__lede {
+  font: 400 1.0625rem/1.65 var(--font-serif);
+  color: #4b578f;
+  max-width: 38ch;
+  text-wrap: pretty;
+}
+
+.classic__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding-top: 8px;
+}
+
+.classic__primary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.classic__primary span { font-weight: 400; opacity: 0.75; font-size: 0.875rem; }
+.classic__primary:hover { background: #1528a6; }
+.classic__primary:active { transform: scale(0.97); transition: transform 0.1s; }
+
+.classic__secondary {
+  color: var(--cobalt);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.classic__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.classic__links a {
+  color: var(--glaze-ink);
+  text-underline-offset: 4px;
+  text-decoration-color: rgb(29 51 196 / 0.35);
+}
+
+.classic__links a:hover { color: var(--cobalt); text-decoration-color: currentColor; }
