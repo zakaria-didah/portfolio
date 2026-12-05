@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Zakaria Didah</title>
   <meta name="description" content="Zakaria Didah, application security engineer and 1337 student based in Safi, Morocco. Talk to the AI version of me, or read the portfolio.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#04050b">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,19 +18,21 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <!-- The room behind the glass: slow glows under every view -->
+  <div class="atmos" aria-hidden="true"><i class="atmos__glow atmos__glow--indigo"></i><i class="atmos__glow atmos__glow--violet"></i><i class="atmos__glow atmos__glow--teal"></i><i class="atmos__glow atmos__glow--ember"></i></div>
+
   <!-- Shared top bar: shown in AI and Classic modes -->
   <header class="bar">
     <a class="bar__name" href="#/">Zakaria Didah</a>
     <div class="bar__dock"><span class="orb-slot orb-slot--dock" data-orb-slot="dock"></span></div>
     <div class="bar__tools">
-      <button class="tool tool--restart" type="button" data-action="restart" hidden>
+      <button class="tool tool--icon tool--restart glass" type="button" data-action="restart" popovertarget="restart-confirm" aria-label="Start over" title="Start over" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" /><path d="M4.5 4.5v4h4" /></svg>
-        <span class="tool__text">Start over</span>
       </button>
-      <button class="tool tool--icon" type="button" data-action="voice-replies" aria-pressed="true" aria-label="Spoken replies" title="Read replies aloud when you ask by voice">
+      <button class="tool tool--icon glass" type="button" data-action="voice-replies" aria-pressed="true" aria-label="Spoken replies" title="Read replies aloud when you ask by voice">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" /><path class="tool__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="tool__mute" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
       </button>
-      <nav class="switch" aria-label="Mode">
+      <nav class="switch glass" aria-label="Mode">
         <span class="switch__thumb" aria-hidden="true"></span>
         <a class="switch__opt" href="#/ai" data-mode="ai"><span class="switch__dot" aria-hidden="true"><span class="orb-slot" data-orb-slot="mini"></span></span>AI</a>
         <a class="switch__opt" href="#/classic" data-mode="classic">Classic</a>
@@ -38,31 +40,53 @@
     </div>
   </header>
 
+  <!-- Start over asks first, so a stray tap can't wipe a long conversation -->
+  <div class="confirm glass" id="restart-confirm" popover role="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <p class="confirm__title" id="confirm-title">Start over?</p>
+    <p class="confirm__text" id="confirm-text">This clears our conversation. It can’t be brought back.</p>
+    <div class="confirm__actions">
+      <button class="confirm__btn" type="button" popovertarget="restart-confirm" popovertargetaction="hide" data-confirm-cancel>Cancel</button>
+      <button class="confirm__btn confirm__btn--go" type="button" data-confirm-restart>Start over</button>
+    </div>
+  </div>
+
   <main>
     <!-- Entry: choose a mode -->
     <section class="view view--entry" data-view="entry" aria-labelledby="entry-title">
       <div class="split">
-        <a class="side side--ai" href="#/ai" data-side="ai">
+        <a class="side side--ai" href="#/ai" data-side="ai" data-sheen-host>
           <span class="side__inner">
             <span class="orb-slot orb-slot--entry" data-orb-slot="entry"></span>
-            <span class="side__label">Talk to me</span>
-            <span class="side__desc">An AI version of me that knows my projects, hackathons and stack. Type or speak, and it answers with photos.</span>
+            <span class="side__card glass glass--thick">
+              <span class="side__label">Talk to me</span>
+              <span class="side__desc">An AI version of me that knows my projects, hackathons and stack. Type or speak, and it answers with photos.</span>
+            </span>
           </span>
         </a>
-        <a class="side side--classic" href="#/classic" data-side="classic">
+        <a class="side side--classic on-glaze" href="#/classic" data-side="classic" data-sheen-host>
+          <span class="atmos atmos--glaze" aria-hidden="true"><i class="atmos__glow atmos__glow--indigo"></i><i class="atmos__glow atmos__glow--violet"></i><i class="atmos__glow atmos__glow--teal"></i><i class="atmos__glow atmos__glow--ember"></i></span>
           <span class="side__inner">
-            <span class="side__contents" aria-hidden="true">
-              <span><b>Projects</b> RegWatch, MediFlow, Exatorrent</span>
-              <span><b>Hackathons</b> NullHat, 42 Germany × 1337</span>
-              <span><b>Résumé</b> One page, PDF</span>
+            <span class="side__card glass glass--thick">
+              <span class="side__contents" aria-hidden="true">
+                <span><b>Projects</b> RegWatch, MediFlow, Exatorrent</span>
+                <span><b>Hackathons</b> NullHat, 42 Germany × 1337</span>
+                <span><b>Résumé</b> One page, PDF</span>
+              </span>
+              <span class="side__label">Read the portfolio</span>
+              <span class="side__desc">My work, experience and résumé on one page you can scan at your own pace.</span>
             </span>
-            <span class="side__label">Read the portfolio</span>
-            <span class="side__desc">My work, experience and résumé on one page you can scan at your own pace.</span>
           </span>
         </a>
       </div>
-      <h1 class="entry__title" id="entry-title" tabindex="-1">Zakaria Didah<span>How would you like to meet me?</span></h1>
-      <p class="entry__hint">Switch any time from the top corner.</p>
+      <!-- The title straddles the seam: a night copy and a glaze copy, each clipped to its side -->
+      <h1 class="entry__title" id="entry-title" tabindex="-1">
+        <span class="seam-copy seam-copy--night">Zakaria Didah<span>How would you like to meet me?</span></span>
+        <span class="seam-copy seam-copy--glaze" aria-hidden="true">Zakaria Didah<span>How would you like to meet me?</span></span>
+      </h1>
+      <p class="entry__hint">
+        <span class="seam-copy seam-copy--night">Switch any time from the top corner.</span>
+        <span class="seam-copy seam-copy--glaze" aria-hidden="true">Switch any time from the top corner.</span>
+      </p>
     </section>
 
     <!-- AI mode: one continuous conversation -->
@@ -73,12 +97,13 @@
           <span class="orb-slot orb-slot--hero" data-orb-slot="hero"></span>
           <h2 class="ai__hello" id="ai-title" tabindex="-1">Hi, I’m Zakaria.</h2>
           <p class="ai__intro">Well, the AI version of me. Ask about my projects, the hackathons I’ve been to, or what I do in security. Type below, or tap the orb and talk.</p>
+          <div class="starters" data-starters role="group" aria-label="Ways to start"></div>
         </div>
         <ol class="thread" data-thread aria-label="Conversation"></ol>
       </div>
       <div class="ai__bottom" data-bottom>
         <div class="chips" data-chips role="group" aria-label="Suggested questions"></div>
-        <form class="composer" data-composer data-voice="idle" autocomplete="off">
+        <form class="composer glass glass--thick" data-composer data-voice="idle" autocomplete="off">
           <label class="visually-hidden" for="ask">Ask me something</label>
           <textarea class="composer__input" id="ask" name="q" rows="1" placeholder="Ask me something" enterkeyhint="send"></textarea>
           <div class="voice" aria-hidden="true">
@@ -97,19 +122,20 @@
             <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="7.5" width="9" height="9" rx="2" /></svg>
           </button>
         </form>
-        <p class="ai__note" data-notice role="status">An AI speaking for me, built from my résumé and notes. It can get things wrong.</p>
+        <p class="ai__note" data-notice role="status">An AI version of me, built from my résumé. It can get things wrong.</p>
       </div>
     </section>
 
     <!-- Classic mode: placeholder until the full portfolio is built -->
     <section class="view view--classic" data-view="classic" aria-labelledby="classic-title">
+      <div class="atmos atmos--glaze" aria-hidden="true"><i class="atmos__glow atmos__glow--indigo"></i><i class="atmos__glow atmos__glow--violet"></i><i class="atmos__glow atmos__glow--teal"></i><i class="atmos__glow atmos__glow--ember"></i></div>
       <div class="classic">
         <h2 class="classic__name" id="classic-title" tabindex="-1">Zakaria Didah</h2>
         <p class="classic__role">Application security engineer, and a software engineering student at 1337 (42 Network). Based in Safi, Morocco.</p>
         <p class="classic__lede">The classic portfolio is being rebuilt. Until it’s back, the résumé has everything, and the AI version of me can walk you through it.</p>
         <p class="classic__actions">
           <a class="classic__primary" href="zakaria-didah.pdf" download>Download résumé <span>PDF, 118 KB</span></a>
-          <a class="classic__secondary" href="#/ai">Ask the AI instead</a>
+          <a class="classic__secondary glass" href="#/ai">Ask the AI instead</a>
         </p>
         <ul class="classic__links">
           <li><a href="mailto:zakariadidah@gmail.com">zakariadidah@gmail.com</a></li>
@@ -128,15 +154,15 @@
   <dialog class="lightbox" data-lightbox aria-label="Photo viewer">
     <figure class="lightbox__figure">
       <img class="lightbox__img" alt="">
-      <figcaption class="lightbox__caption"><span data-caption></span><span class="lightbox__count" data-count></span></figcaption>
+      <figcaption class="lightbox__caption glass"><span data-caption></span><span class="lightbox__count" data-count></span></figcaption>
     </figure>
-    <button class="lightbox__btn lightbox__btn--close" type="button" data-close aria-label="Close">
+    <button class="lightbox__btn lightbox__btn--close glass" type="button" data-close aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
     </button>
-    <button class="lightbox__btn lightbox__btn--prev" type="button" data-prev aria-label="Previous photo">
+    <button class="lightbox__btn lightbox__btn--prev glass" type="button" data-prev aria-label="Previous photo">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
-    <button class="lightbox__btn lightbox__btn--next" type="button" data-next aria-label="Next photo">
+    <button class="lightbox__btn lightbox__btn--next glass" type="button" data-next aria-label="Next photo">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
   </dialog>

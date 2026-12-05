@@ -8,6 +8,7 @@ import { createEntry } from './views/entry.js';
 import { createChat } from './views/ai.js';
 import { createSwitch } from './switch.js';
 import { reducedMotion } from './lib/spring.js';
+import { trackSheen } from './lib/glass.js';
 
 const MODE_KEY = 'zd:mode';
 const ROUTES = ['entry', 'ai', 'classic'];
@@ -16,7 +17,7 @@ const TITLES = {
   ai: 'Talk to Zakaria',
   classic: 'Zakaria Didah, portfolio',
 };
-const THEME = { entry: '#000000', ai: '#000000', classic: '#f3f5f9' };
+const THEME = { entry: '#04050b', ai: '#04050b', classic: '#f3f5f9' };
 
 const root = document.documentElement;
 const views = Object.fromEntries(ROUTES.map((r) => [r, document.querySelector(`[data-view="${r}"]`)]));
@@ -27,6 +28,8 @@ const orb = createOrb(document.getElementById('orb'));
 const entry = createEntry(views.entry, { orb });
 const chat = createChat(views.ai, { orb });
 const modeSwitch = createSwitch(document.querySelector('.switch'));
+
+trackSheen();
 
 let route = null;
 let holdTimer = 0;
