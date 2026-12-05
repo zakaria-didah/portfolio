@@ -91,27 +91,35 @@ void main() {
   float z = sqrt(max(0.0, 1.0 - dot(p, p)));
   vec3 n = normalize(vec3(p, z + 1e-4));
 
-  // Glaze that flows; it twists harder when the orb is busy.
-  vec2 q = rot(t * 0.12 + (1.0 - z) * u_energy * 1.8) * p;
-  q /= (0.62 + 0.38 * z);
-  float f1 = snoise(vec3(q * 1.05, t * 0.22));
-  float f2 = snoise(vec3(q * 1.6 + f1 * 0.7 + 3.1, t * 0.31));
-  float f3 = snoise(vec3(q * 0.75 - f2 * 0.6 + 7.3, t * 0.17));
+  // Plumes of light inside dark glass. Low-frequency, domain-warped noise
+  // keeps them soft; they twist harder when the orb is busy.
+  vec2 q = rot(t * 0.1 + (1.0 - z) * u_energy * 1.6) * p;
+  q /= (0.7 + 0.3 * z);
+  vec2 w = vec2(snoise(vec3(q * 0.7, t * 0.13)), snoise(vec3(q * 0.7 + 5.2, t * 0.13)));
+  q += w * (0.38 + 0.25 * u_energy);
+  float a0 = snoise(vec3(q * 0.85 + vec2(0.0, t * 0.06), t * 0.16)) * 0.5 + 0.5;
+  float a1 = snoise(vec3(q * 0.95 + 11.0, t * 0.19 + 2.0)) * 0.5 + 0.5;
+  float a2 = snoise(vec3(q * 1.1 - 7.0, t * 0.22 + 5.0)) * 0.5 + 0.5;
+  float a3 = snoise(vec3(q * 1.3 + 3.0, t * 0.27 + 9.0)) * 0.5 + 0.5;
 
-  vec3 col = mix(u_c0, u_c1, smoothstep(-0.55, 0.65, f1));
-  col = mix(col, u_c2, smoothstep(0.0, 0.85, f2) * 0.85);
-  col = mix(col, u_c3, smoothstep(0.35, 0.95, f3) * (0.5 + 0.35 * u_level));
+  vec3 col = vec3(0.01, 0.015, 0.05);
+  col += u_c0 * smoothstep(0.22, 0.95, a0) * 1.05;
+  col += u_c1 * smoothstep(0.42, 0.97, a1) * 1.1;
+  col += u_c2 * smoothstep(0.45, 0.97, a2) * 0.95;
+  col += u_c3 * smoothstep(0.6, 1.0, a3) * (0.6 + 0.9 * u_level);
 
-  float fres = pow(1.0 - z, 2.4);
-  col *= 0.42 + 0.7 * z;
-  col += fres * mix(u_c1, vec3(1.0), 0.35) * (0.6 + 0.9 * u_level);
-  float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.6, 0.66))), 0.0), 28.0);
-  col += vec3(spec) * 0.42;
-  col += u_c3 * exp(-dot(p, p) * 3.5) * (0.1 + 0.55 * u_level);
+  // Depth: plumes read brighter toward the front, the rim catches light.
+  col *= 0.55 + 0.55 * z;
+  float fres = pow(1.0 - z, 3.0);
+  col += mix(u_c1, vec3(1.0), 0.45) * fres * (0.75 + 0.9 * u_level);
+  col += u_c3 * exp(-dot(p, p) * 4.0) * (0.06 + 0.5 * u_level);
+  float spec = pow(max(dot(n, normalize(vec3(-0.4, 0.62, 0.68))), 0.0), 36.0);
+  col += vec3(spec) * 0.32 + vec3(pow(max(dot(n, normalize(vec3(-0.3, 0.5, 0.8))), 0.0), 6.0)) * 0.05;
+  col = 1.0 - exp(-col * 1.35); // soft tone curve keeps colors from clipping
 
-  float inside = 1.0 - smoothstep(-px * 1.2, px * 1.2, d);
+  float inside = 1.0 - smoothstep(-px * 1.6, px * 1.6, d);
 
-  float g = exp(-max(d, 0.0) * (7.5 - 3.5 * u_level)) * (0.26 + 0.5 * u_level + 0.14 * u_energy);
+  float g = exp(-max(d, 0.0) * (7.5 - 3.5 * u_level)) * (0.4 + 0.5 * u_level + 0.14 * u_energy);
   g *= (1.0 - smoothstep(1.2, 1.5, r)) * u_halo;
   vec3 halo = mix(u_c0, u_c1, 0.5 + 0.5 * sin(ang + t * 0.4));
   halo = mix(halo, u_c3, 0.2 + 0.3 * u_level);
